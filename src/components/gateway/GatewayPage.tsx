@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import {
@@ -20,6 +25,9 @@ export default function GatewayPage() {
   const rootRef = useRef<HTMLElement>(null);
   const introMarkRef = useRef<HTMLDivElement>(null);
   const finalBrandRef = useRef<HTMLDivElement>(null);
+  const parkRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const primaryButtonRef = useRef<HTMLButtonElement>(null);
 
   const [notice, setNotice] = useState("");
   const [isEntering, setIsEntering] = useState(false);
@@ -226,6 +234,157 @@ export default function GatewayPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const root = rootRef.current;
+    const park = parkRef.current;
+    const card = cardRef.current;
+
+    if (!root || !park || !card) {
+      return;
+    }
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const supportsFinePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+
+    if (reduceMotion || !supportsFinePointer) {
+      return;
+    }
+
+    const moveParkX = gsap.quickTo(park, "x", {
+      duration: 0.8,
+      ease: "power3.out",
+    });
+
+    const moveParkY = gsap.quickTo(park, "y", {
+      duration: 0.8,
+      ease: "power3.out",
+    });
+
+    const rotateCardX = gsap.quickTo(card, "rotationX", {
+      duration: 0.5,
+      ease: "power3.out",
+    });
+
+    const rotateCardY = gsap.quickTo(card, "rotationY", {
+      duration: 0.5,
+      ease: "power3.out",
+    });
+
+    const moveCardZ = gsap.quickTo(card, "z", {
+      duration: 0.5,
+      ease: "power3.out",
+    });
+
+    const handleRootMove = (event: PointerEvent) => {
+      const normalisedX = event.clientX / window.innerWidth - 0.5;
+      const normalisedY = event.clientY / window.innerHeight - 0.5;
+
+      moveParkX(normalisedX * -22);
+      moveParkY(normalisedY * -12);
+    };
+
+    const handleCardMove = (event: PointerEvent) => {
+      const bounds = card.getBoundingClientRect();
+
+      const localX = event.clientX - bounds.left;
+      const localY = event.clientY - bounds.top;
+
+      const percentageX = localX / bounds.width;
+      const percentageY = localY / bounds.height;
+
+      card.style.setProperty("--pointer-x", `${percentageX * 100}%`);
+      card.style.setProperty("--pointer-y", `${percentageY * 100}%`);
+
+      rotateCardY((percentageX - 0.5) * 4.5);
+      rotateCardX((0.5 - percentageY) * 4.5);
+      moveCardZ(8);
+    };
+
+    const resetCard = () => {
+      rotateCardX(0);
+      rotateCardY(0);
+      moveCardZ(0);
+
+      card.style.setProperty("--pointer-x", "50%");
+      card.style.setProperty("--pointer-y", "50%");
+    };
+
+    const resetPark = () => {
+      moveParkX(0);
+      moveParkY(0);
+    };
+
+    root.addEventListener("pointermove", handleRootMove);
+    root.addEventListener("pointerleave", resetPark);
+
+    card.addEventListener("pointermove", handleCardMove);
+    card.addEventListener("pointerleave", resetCard);
+
+    return () => {
+      root.removeEventListener("pointermove", handleRootMove);
+      root.removeEventListener("pointerleave", resetPark);
+
+      card.removeEventListener("pointermove", handleCardMove);
+      card.removeEventListener("pointerleave", resetCard);
+    };
+  }, []);
+
+  const handlePrimaryPointerMove = (
+    event: ReactMouseEvent<HTMLButtonElement>,
+  ) => {
+    const button = primaryButtonRef.current;
+
+    if (!button) {
+      return;
+    }
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const supportsFinePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+
+    if (reduceMotion || !supportsFinePointer) {
+      return;
+    }
+
+    const bounds = button.getBoundingClientRect();
+
+    const offsetX = event.clientX - bounds.left - bounds.width / 2;
+    const offsetY = event.clientY - bounds.top - bounds.height / 2;
+
+    gsap.to(button, {
+      x: offsetX * 0.08,
+      y: offsetY * 0.12,
+      duration: 0.35,
+      ease: "power3.out",
+      overwrite: true,
+    });
+  };
+
+  const resetPrimaryButton = () => {
+    const button = primaryButtonRef.current;
+
+    if (!button) {
+      return;
+    }
+
+    gsap.to(button, {
+      x: 0,
+      y: 0,
+      duration: 0.55,
+      ease: "elastic.out(1, 0.45)",
+      overwrite: true,
+    });
+  };
+
   const enterAsGuest = () => {
     if (isEntering || !rootRef.current) {
       return;
@@ -360,7 +519,7 @@ export default function GatewayPage() {
             </div>
           </div>
 
-          <div className="park-visual" aria-hidden="true">
+          <div ref={parkRef} className="park-visual" aria-hidden="true">
             <div className="park-sun" />
 
             <div className="skyline">
@@ -430,7 +589,7 @@ export default function GatewayPage() {
                 className="energy-line energy-line-core"
                 d="M-20 235 C160 170 210 205 365 147 C525 88 650 145 920 18"
               />
-              
+
               <path
                 className="energy-line energy-line-pulse"
                 d="M-20 235 C160 170 210 205 365 147 C525 88 650 145 920 18"
@@ -439,7 +598,7 @@ export default function GatewayPage() {
           </div>
         </div>
 
-        <aside className="gateway-card">
+        <aside ref={cardRef} className="gateway-card">
           <div className="card-glow" aria-hidden="true" />
 
           <div className="card-emblem">
@@ -458,9 +617,12 @@ export default function GatewayPage() {
           </p>
 
           <button
+            ref={primaryButtonRef}
             type="button"
             className="primary-access"
             onClick={enterAsGuest}
+            onMouseMove={handlePrimaryPointerMove}
+            onMouseLeave={resetPrimaryButton}
             disabled={isEntering}
           >
             <span>

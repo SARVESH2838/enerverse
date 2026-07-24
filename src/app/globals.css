@@ -1491,3 +1491,193 @@ button {
     transform: scale(1.14);
   }
 }
+/* =========================================================
+   ENERVERSE PREMIUM INTERACTION PASS — STAGE 2
+   ========================================================= */
+
+.gateway-layout {
+  perspective: 1400px;
+}
+
+.gateway-card {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Pointer-following illumination */
+
+.gateway-card::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle 260px at var(--pointer-x) var(--pointer-y),
+    rgba(151, 214, 105, 0.19),
+    rgba(255, 255, 255, 0.045) 38%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  content: "";
+  pointer-events: none;
+}
+
+.gateway-card:hover::before {
+  opacity: 1;
+}
+
+/* Keep card content above the dynamic light */
+
+.gateway-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Premium edge illumination */
+
+.gateway-card::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle 220px at var(--pointer-x) var(--pointer-y),
+    rgba(118, 185, 71, 0.68),
+    rgba(219, 228, 216, 0.35) 45%,
+    transparent 75%
+  );
+  opacity: 0.55;
+  content: "";
+  pointer-events: none;
+
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  mask-composite: exclude;
+}
+
+/* Improve depth during interaction */
+
+.card-emblem {
+  transform: translateZ(24px);
+}
+
+.gateway-card h2 {
+  transform: translateZ(18px);
+}
+
+.primary-access {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Passing energy highlight on the primary button */
+
+.primary-access::before {
+  position: absolute;
+  top: -70%;
+  left: -35%;
+  width: 25%;
+  height: 240%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.52),
+    transparent
+  );
+  opacity: 0;
+  transform: rotate(18deg);
+  content: "";
+  pointer-events: none;
+}
+
+.primary-access:hover::before {
+  animation: primary-button-sweep 850ms ease-out;
+}
+
+@keyframes primary-button-sweep {
+  0% {
+    left: -35%;
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 0.65;
+  }
+
+  100% {
+    left: 125%;
+    opacity: 0;
+  }
+}
+
+/* Smooth the park as GSAP applies pointer transforms */
+
+.park-visual {
+  will-change: transform;
+}
+
+/* Additional atmospheric depth layers */
+
+.park-visual::before {
+  position: absolute;
+  z-index: 0;
+  inset: 30% 0 0;
+  background: radial-gradient(
+    ellipse at 55% 65%,
+    rgba(159, 221, 111, 0.16),
+    transparent 58%
+  );
+  animation: park-atmosphere-drift 8s ease-in-out infinite;
+  content: "";
+  pointer-events: none;
+}
+
+@keyframes park-atmosphere-drift {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: translate3d(-8px, 0, 0) scale(0.98);
+  }
+
+  50% {
+    opacity: 0.95;
+    transform: translate3d(12px, -4px, 0) scale(1.04);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .gateway-card {
+    transform: none !important;
+  }
+
+  .gateway-card::before {
+    display: none;
+  }
+
+  .primary-access {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gateway-card,
+  .primary-access,
+  .park-visual {
+    transform: none !important;
+  }
+
+  .gateway-card::before,
+  .primary-access::before,
+  .park-visual::before {
+    animation: none !important;
+  }
+}
