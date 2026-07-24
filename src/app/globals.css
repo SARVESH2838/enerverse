@@ -1133,3 +1133,146 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+/* Compact desktop layout for laptop-height screens */
+@media (min-width: 881px) and (max-height: 950px) {
+  .gateway-shell {
+    width: 100%;
+    height: 100svh;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+
+  .gateway-layout {
+    height: 100svh;
+    min-height: 0;
+    padding-top: 22px;
+    padding-bottom: 90px;
+    align-items: center;
+  }
+
+  .gateway-left {
+    padding-top: 42px;
+  }
+
+  .brand-word {
+    font-size: clamp(1.5rem, 1.9vw, 2rem);
+  }
+
+  .brand-lockup p {
+    margin-top: 6px;
+    font-size: 0.49rem;
+  }
+
+  .gateway-content {
+    padding-top: 18px;
+  }
+
+  .concept-badge {
+    margin-bottom: 14px;
+    padding: 7px 11px;
+    font-size: 0.65rem;
+  }
+
+  .gateway-content h1 {
+    font-size: clamp(2.8rem, 4.4vw, 4.85rem);
+    line-height: 0.92;
+  }
+
+  .gateway-description {
+    max-width: 600px;
+    margin-top: 14px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .gateway-highlights {
+    gap: 9px;
+    margin-top: 17px;
+  }
+
+  .highlight-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .gateway-highlights h2 {
+    font-size: 0.82rem;
+  }
+
+  .gateway-highlights p {
+    font-size: 0.69rem;
+  }
+
+  .gateway-card {
+    padding: 24px 30px;
+    border-radius: 25px;
+  }
+
+  .card-emblem {
+    width: 43px;
+    height: 43px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+  }
+
+  .card-eyebrow {
+    margin-bottom: 7px;
+    font-size: 0.63rem;
+  }
+
+  .gateway-card h2 {
+    font-size: clamp(1.75rem, 2.25vw, 2.2rem);
+  }
+
+  .card-description {
+    margin: 10px 0 17px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .primary-access {
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 0.76rem;
+  }
+
+  .access-divider {
+    margin: 14px 0 10px;
+  }
+
+  .access-options {
+    gap: 8px;
+  }
+
+  .access-option {
+    min-height: 43px;
+  }
+
+  .command-access {
+    margin-top: 12px;
+    font-size: 0.68rem;
+  }
+
+  .security-message {
+    margin-top: 16px;
+    font-size: 0.65rem;
+  }
+
+  .gateway-notice {
+    min-height: 12px;
+    margin-top: 8px;
+    font-size: 0.63rem;
+  }
+
+  .feature-strip {
+    bottom: 12px;
+    min-height: 62px;
+    padding: 10px 22px;
+    border-radius: 18px;
+  }
+
+  .park-visual {
+    bottom: -100px;
+    height: 360px;
+  }
+}
