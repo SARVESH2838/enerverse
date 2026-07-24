@@ -209,7 +209,7 @@ export default function GatewayPage() {
             2.8,
           )
           .to(
-            ".energy-line",
+            ".energy-line:not(.energy-line-pulse)",
             {
               strokeDashoffset: 0,
               duration: 2,
@@ -428,6 +428,11 @@ export default function GatewayPage() {
 
               <path
                 className="energy-line energy-line-core"
+                d="M-20 235 C160 170 210 205 365 147 C525 88 650 145 920 18"
+              />
+              
+              <path
+                className="energy-line energy-line-pulse"
                 d="M-20 235 C160 170 210 205 365 147 C525 88 650 145 920 18"
               />
             </svg>

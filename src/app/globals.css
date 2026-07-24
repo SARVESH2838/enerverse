@@ -1276,3 +1276,218 @@ button {
     height: 360px;
   }
 }
+/* =========================================================
+   ENERVERSE PREMIUM MOTION PASS — STAGE 1
+   ========================================================= */
+
+/* Wind-turbine rotation */
+
+.blade-one {
+  animation: turbine-blade-one 7s linear infinite;
+}
+
+.blade-two {
+  animation: turbine-blade-two 7s linear infinite;
+}
+
+.blade-three {
+  animation: turbine-blade-three 7s linear infinite;
+}
+
+@keyframes turbine-blade-one {
+  from {
+    transform: rotate(-89deg);
+  }
+
+  to {
+    transform: rotate(271deg);
+  }
+}
+
+@keyframes turbine-blade-two {
+  from {
+    transform: rotate(31deg);
+  }
+
+  to {
+    transform: rotate(391deg);
+  }
+}
+
+@keyframes turbine-blade-three {
+  from {
+    transform: rotate(151deg);
+  }
+
+  to {
+    transform: rotate(511deg);
+  }
+}
+
+/* Gentle tree-canopy movement */
+
+.tree span {
+  transform-origin: 50% 100%;
+  animation: tree-canopy-sway 4.8s ease-in-out infinite;
+}
+
+.tree-two span {
+  animation-delay: -1.4s;
+}
+
+.tree-three span {
+  animation-delay: -2.7s;
+}
+
+@keyframes tree-canopy-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(1.4deg) translateY(-2px);
+  }
+}
+
+/* Breathing environmental light */
+
+.park-sun {
+  animation: park-sun-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes park-sun-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.94);
+    filter: blur(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+    filter: blur(1px);
+  }
+}
+
+/* Smart-path tile charging effect */
+
+.smart-path span {
+  animation: smart-tile-charge 2.5s ease-in-out infinite;
+}
+
+.smart-path span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.smart-path span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.smart-path span:nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+.smart-path span:nth-child(5) {
+  animation-delay: 0.8s;
+}
+
+@keyframes smart-tile-charge {
+  0%,
+  100% {
+    filter: brightness(0.82);
+    box-shadow: 0 0 5px rgba(143, 225, 84, 0.22);
+  }
+
+  50% {
+    filter: brightness(1.45);
+    box-shadow:
+      0 0 10px rgba(143, 225, 84, 0.65),
+      0 0 22px rgba(143, 225, 84, 0.28);
+  }
+}
+
+/* Continuous energy movement */
+
+.energy-line-pulse {
+  fill: none;
+  stroke: rgba(194, 255, 143, 0.95);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 3 27;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 4px rgba(173, 255, 110, 0.95))
+    drop-shadow(0 0 10px rgba(118, 220, 66, 0.65));
+  animation: energy-pulse-flow 1.35s linear infinite;
+}
+
+@keyframes energy-pulse-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+/* Solar canopy receives a subtle energy shimmer */
+
+.canopy-roof::after {
+  position: absolute;
+  inset: 5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(215, 255, 190, 0.5) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translateX(-120%);
+  animation: solar-canopy-scan 5.5s ease-in-out infinite;
+  content: "";
+  pointer-events: none;
+}
+
+@keyframes solar-canopy-scan {
+  0%,
+  60% {
+    opacity: 0;
+    transform: translateX(-120%);
+  }
+
+  68% {
+    opacity: 0.75;
+  }
+
+  86% {
+    opacity: 0.35;
+    transform: translateX(120%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+/* Subtle animated glow inside the Gateway card */
+
+.card-glow {
+  animation: gateway-card-glow 6s ease-in-out infinite;
+}
+
+@keyframes gateway-card-glow {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
