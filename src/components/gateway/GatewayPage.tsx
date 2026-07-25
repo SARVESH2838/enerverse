@@ -3,6 +3,7 @@
 import {
   type MouseEvent as ReactMouseEvent,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -19,227 +20,297 @@ import {
   Zap,
 } from "lucide-react";
 
+import { createClient } from "@/lib/supabase/client";
+
+import CinematicPark from "./CinematicPark";
+import EmailAuthModal from "./EmailAuthModal";
+import EnerVerseLogo from "./EnerVerseLogo";
+import styles from "./GatewayBrandMotion.module.css";
+
+type BrandDestination = {
+  x: number;
+  y: number;
+  scale: number;
+};
+
 export default function GatewayPage() {
   const router = useRouter();
 
   const rootRef = useRef<HTMLElement>(null);
-  const introMarkRef = useRef<HTMLDivElement>(null);
-  const finalBrandRef = useRef<HTMLDivElement>(null);
-  const parkRef = useRef<HTMLDivElement>(null);
+  const motionBrandRef = useRef<HTMLDivElement>(null);
+  const brandTargetRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLElement>(null);
   const primaryButtonRef = useRef<HTMLButtonElement>(null);
+  const introCompleteRef = useRef(false);
 
   const [notice, setNotice] = useState("");
   const [isEntering, setIsEntering] = useState(false);
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [authLoading, setAuthLoading] = useState<"google" | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const motionBrand = motionBrandRef.current;
+    const brandTarget = brandTargetRef.current;
+
+    if (!root || !motionBrand || !brandTarget) {
+      return;
+    }
+
     let context: gsap.Context | undefined;
+    let cancelled = false;
+    let animationFrame = 0;
 
-    const animationFrame = requestAnimationFrame(() => {
-      const root = rootRef.current;
-      const introMark = introMarkRef.current;
-      const finalBrand = finalBrandRef.current;
+    const calculateDestination = (): BrandDestination => {
+      const targetBox = brandTarget.getBoundingClientRect();
+      const naturalWidth = motionBrand.offsetWidth;
 
-      if (!root || !introMark || !finalBrand) {
+      if (naturalWidth <= 0) {
+        return { x: 0, y: 0, scale: 1 };
+      }
+
+      return {
+        x:
+          targetBox.left +
+          targetBox.width / 2 -
+          window.innerWidth / 2,
+        y:
+          targetBox.top +
+          targetBox.height / 2 -
+          window.innerHeight / 2,
+        scale: targetBox.width / naturalWidth,
+      };
+    };
+
+    const startIntro = () => {
+      if (cancelled) {
         return;
       }
 
-      context = gsap.context(() => {
-        const introBox = introMark.getBoundingClientRect();
-        const finalBox = finalBrand.getBoundingClientRect();
+      animationFrame = requestAnimationFrame(() => {
+        if (cancelled) {
+          return;
+        }
 
-        const introCentreX = introBox.left + introBox.width / 2;
-        const introCentreY = introBox.top + introBox.height / 2;
+        context = gsap.context(() => {
+          const logoLeaf =
+            motionBrand.querySelector<HTMLElement>(".logo-vmark");
 
-        const finalCentreX = finalBox.left + finalBox.width / 2;
-        const finalCentreY = finalBox.top + finalBox.height / 2;
+          root.classList.add(styles.introRunning);
+          introCompleteRef.current = false;
 
-        const destinationX = finalCentreX - introCentreX;
-        const destinationY = finalCentreY - introCentreY;
-        const destinationScale = finalBox.width / introBox.width;
+          /*
+           * Transform + opacity only.
+           * Filters were removed because animating blur on a large logo is
+           * one of the main causes of dropped frames on laptop GPUs.
+           */
+          gsap.set(motionBrand, {
+            left: "50%",
+            top: "50%",
+            xPercent: -50,
+            yPercent: -50,
+            x: 0,
+            y: 0,
+            scale: 0.965,
+            autoAlpha: 0,
+            transformOrigin: "50% 50%",
+            force3D: true,
+          });
 
-        gsap.set(finalBrand, {
-          autoAlpha: 0,
-        });
+          gsap.set(".gateway-content > *", {
+            autoAlpha: 0,
+            y: 18,
+            force3D: true,
+          });
 
-        gsap.set(".gateway-content > *", {
-          autoAlpha: 0,
-          y: 28,
-        });
+          gsap.set(".gateway-card", {
+            autoAlpha: 0,
+            x: 42,
+            scale: 0.985,
+            force3D: true,
+          });
 
-        gsap.set(".gateway-card", {
-          autoAlpha: 0,
-          x: 70,
-          scale: 0.97,
-        });
+          gsap.set(".park-visual", {
+            autoAlpha: 0,
+            x: 0,
+            y: 14,
+            force3D: true,
+          });
 
-        gsap.set(".park-visual", {
-          autoAlpha: 0,
-          y: 24,
-        });
+          gsap.set(".feature-strip", {
+            autoAlpha: 0,
+            y: 12,
+            force3D: true,
+          });
 
-        gsap.set(".feature-strip", {
-          autoAlpha: 0,
-          y: 20,
-        });
-
-        gsap.set(".intro-subtitle", {
-          autoAlpha: 0,
-          y: 10,
-        });
-
-        const timeline = gsap.timeline({
-          defaults: {
-            ease: "power3.out",
-          },
-        });
-
-        timeline
-          .fromTo(
-            introMark,
-            {
-              autoAlpha: 0,
-              scale: 0.9,
-              filter: "blur(12px)",
-            },
-            {
-              autoAlpha: 1,
-              scale: 1,
-              filter: "blur(0px)",
-              duration: 0.85,
-            },
-          )
-          .fromTo(
-            ".intro-leaf",
-            {
-              scale: 0.3,
-              rotation: -25,
+          if (logoLeaf) {
+            gsap.set(logoLeaf, {
+              scale: 0.45,
+              rotation: -10,
               transformOrigin: "50% 70%",
+              force3D: true,
+            });
+          }
+
+          const destination = calculateDestination();
+
+          const timeline = gsap.timeline({
+            defaults: {
+              ease: "power3.out",
+              force3D: true,
+            },
+            smoothChildTiming: true,
+            onComplete: () => {
+              introCompleteRef.current = true;
+              root.classList.remove(styles.introRunning);
+
+              const settledDestination = calculateDestination();
+
+              gsap.set(motionBrand, {
+                x: settledDestination.x,
+                y: settledDestination.y,
+                scale: settledDestination.scale,
+                force3D: true,
+              });
+            },
+          });
+
+          timeline.fromTo(
+            motionBrand,
+            {
+              autoAlpha: 0,
+              scale: 0.965,
             },
             {
+              autoAlpha: 1,
               scale: 1,
-              rotation: 0,
-              duration: 0.7,
-              ease: "back.out(1.8)",
+              duration: 0.72,
+              ease: "power2.out",
             },
-            0.25,
-          )
-          .to(
-            ".intro-subtitle",
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.5,
-            },
-            0.55,
-          )
-          .to(
-            ".intro-subtitle",
-            {
-              autoAlpha: 0,
-              y: -8,
-              duration: 0.3,
-            },
-            1.25,
-          )
-          .to(
-            introMark,
-            {
-              x: destinationX,
-              y: destinationY,
-              scale: destinationScale,
-              duration: 1.25,
-              ease: "power4.inOut",
-            },
-            1.15,
-          )
-          .to(
-            ".intro-energy-flash",
-            {
-              scaleX: 1,
-              autoAlpha: 0,
-              duration: 0.8,
-              ease: "power2.inOut",
-            },
-            1.25,
-          )
-          .set(
-            finalBrand,
-            {
-              autoAlpha: 1,
-            },
-            2.38,
-          )
-          .set(
-            introMark,
-            {
-              autoAlpha: 0,
-            },
-            2.38,
-          )
-          .to(
-            ".park-visual",
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 1,
-            },
-            1.9,
-          )
-          .to(
-            ".gateway-content > *",
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.7,
-              stagger: 0.1,
-            },
-            2.35,
-          )
-          .to(
-            ".gateway-card",
-            {
-              autoAlpha: 1,
-              x: 0,
-              scale: 1,
-              duration: 0.9,
-              ease: "power4.out",
-            },
-            2.45,
-          )
-          .to(
-            ".feature-strip",
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.7,
-            },
-            2.8,
-          )
-          .to(
-            ".energy-line:not(.energy-line-pulse)",
-            {
-              strokeDashoffset: 0,
-              duration: 2,
-              ease: "power2.inOut",
-            },
-            2.05,
           );
-      }, root);
-    });
+
+          if (logoLeaf) {
+            timeline.to(
+              logoLeaf,
+              {
+                scale: 1,
+                rotation: 0,
+                duration: 0.58,
+                ease: "back.out(1.45)",
+              },
+              0.12,
+            );
+          }
+
+          timeline
+            .to(
+              motionBrand,
+              {
+                x: destination.x,
+                y: destination.y,
+                scale: destination.scale,
+                duration: 1.38,
+                ease: "power3.inOut",
+              },
+              0.98,
+            )
+            .call(
+              () => {
+                /*
+                 * Start park CSS animations shortly before it becomes visible,
+                 * instead of running dozens of invisible animations from frame 1.
+                 */
+                root.classList.remove(styles.introRunning);
+              },
+              [],
+              1.62,
+            )
+            .to(
+              ".park-visual",
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.82,
+                ease: "power2.out",
+              },
+              1.67,
+            )
+            .to(
+              ".gateway-content > *",
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.58,
+                stagger: 0.075,
+                ease: "power2.out",
+              },
+              2.05,
+            )
+            .to(
+              ".gateway-card",
+              {
+                autoAlpha: 1,
+                x: 0,
+                scale: 1,
+                duration: 0.76,
+                ease: "power3.out",
+              },
+              2.12,
+            )
+            .to(
+              ".feature-strip",
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.52,
+                ease: "power2.out",
+              },
+              2.43,
+            );
+        }, root);
+      });
+    };
+
+    /*
+     * Wait for fonts before measuring. This prevents a late font metric change
+     * from producing a tiny alignment or size correction during the motion.
+     */
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(startIntro);
+    } else {
+      startIntro();
+    }
+
+    const handleResize = () => {
+      if (!introCompleteRef.current) {
+        return;
+      }
+
+      const destination = calculateDestination();
+
+      gsap.killTweensOf(motionBrand);
+      gsap.set(motionBrand, {
+        x: destination.x,
+        y: destination.y,
+        scale: destination.scale,
+        force3D: true,
+      });
+    };
+
+    window.addEventListener("resize", handleResize);
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(animationFrame);
+      window.removeEventListener("resize", handleResize);
       context?.revert();
     };
   }, []);
 
   useEffect(() => {
-    const root = rootRef.current;
-    const park = parkRef.current;
     const card = cardRef.current;
 
-    if (!root || !park || !card) {
+    if (!card) {
       return;
     }
 
@@ -255,54 +326,42 @@ export default function GatewayPage() {
       return;
     }
 
-    const moveParkX = gsap.quickTo(park, "x", {
-      duration: 0.8,
-      ease: "power3.out",
-    });
-
-    const moveParkY = gsap.quickTo(park, "y", {
-      duration: 0.8,
-      ease: "power3.out",
-    });
-
+    /*
+     * Only the login card responds to the pointer.
+     * The park image and windmill remain completely fixed.
+     */
     const rotateCardX = gsap.quickTo(card, "rotationX", {
-      duration: 0.5,
+      duration: 0.45,
       ease: "power3.out",
     });
 
     const rotateCardY = gsap.quickTo(card, "rotationY", {
-      duration: 0.5,
+      duration: 0.45,
       ease: "power3.out",
     });
 
     const moveCardZ = gsap.quickTo(card, "z", {
-      duration: 0.5,
+      duration: 0.45,
       ease: "power3.out",
     });
 
-    const handleRootMove = (event: PointerEvent) => {
-      const normalisedX = event.clientX / window.innerWidth - 0.5;
-      const normalisedY = event.clientY / window.innerHeight - 0.5;
-
-      moveParkX(normalisedX * -22);
-      moveParkY(normalisedY * -12);
-    };
-
     const handleCardMove = (event: PointerEvent) => {
-      const bounds = card.getBoundingClientRect();
+      if (!introCompleteRef.current) {
+        return;
+      }
 
+      const bounds = card.getBoundingClientRect();
       const localX = event.clientX - bounds.left;
       const localY = event.clientY - bounds.top;
-
       const percentageX = localX / bounds.width;
       const percentageY = localY / bounds.height;
 
       card.style.setProperty("--pointer-x", `${percentageX * 100}%`);
       card.style.setProperty("--pointer-y", `${percentageY * 100}%`);
 
-      rotateCardY((percentageX - 0.5) * 4.5);
-      rotateCardX((0.5 - percentageY) * 4.5);
-      moveCardZ(8);
+      rotateCardY((percentageX - 0.5) * 4);
+      rotateCardX((0.5 - percentageY) * 4);
+      moveCardZ(6);
     };
 
     const resetCard = () => {
@@ -314,21 +373,12 @@ export default function GatewayPage() {
       card.style.setProperty("--pointer-y", "50%");
     };
 
-    const resetPark = () => {
-      moveParkX(0);
-      moveParkY(0);
-    };
-
-    root.addEventListener("pointermove", handleRootMove);
-    root.addEventListener("pointerleave", resetPark);
-
-    card.addEventListener("pointermove", handleCardMove);
+    card.addEventListener("pointermove", handleCardMove, {
+      passive: true,
+    });
     card.addEventListener("pointerleave", resetCard);
 
     return () => {
-      root.removeEventListener("pointermove", handleRootMove);
-      root.removeEventListener("pointerleave", resetPark);
-
       card.removeEventListener("pointermove", handleCardMove);
       card.removeEventListener("pointerleave", resetCard);
     };
@@ -339,7 +389,7 @@ export default function GatewayPage() {
   ) => {
     const button = primaryButtonRef.current;
 
-    if (!button) {
+    if (!button || !introCompleteRef.current) {
       return;
     }
 
@@ -356,16 +406,16 @@ export default function GatewayPage() {
     }
 
     const bounds = button.getBoundingClientRect();
-
     const offsetX = event.clientX - bounds.left - bounds.width / 2;
     const offsetY = event.clientY - bounds.top - bounds.height / 2;
 
     gsap.to(button, {
-      x: offsetX * 0.08,
-      y: offsetY * 0.12,
-      duration: 0.35,
+      x: offsetX * 0.07,
+      y: offsetY * 0.09,
+      duration: 0.3,
       ease: "power3.out",
       overwrite: true,
+      force3D: true,
     });
   };
 
@@ -379,9 +429,10 @@ export default function GatewayPage() {
     gsap.to(button, {
       x: 0,
       y: 0,
-      duration: 0.55,
-      ease: "elastic.out(1, 0.45)",
+      duration: 0.48,
+      ease: "elastic.out(1, 0.5)",
       overwrite: true,
+      force3D: true,
     });
   };
 
@@ -393,6 +444,17 @@ export default function GatewayPage() {
     setIsEntering(true);
     setNotice("Preparing your EnerVerse experience...");
 
+    const motionBrand = motionBrandRef.current;
+    const exitTargets: Array<string | Element> = [
+      ".gateway-layout",
+      ".feature-strip",
+      ".park-visual",
+    ];
+
+    if (motionBrand) {
+      exitTargets.push(motionBrand);
+    }
+
     gsap
       .timeline({
         onComplete: () => {
@@ -401,69 +463,85 @@ export default function GatewayPage() {
       })
       .to(".primary-access", {
         scale: 0.98,
-        duration: 0.15,
+        duration: 0.14,
+        force3D: true,
       })
       .to(".entry-wash", {
         autoAlpha: 1,
         scale: 1.3,
-        duration: 0.9,
+        duration: 0.82,
         ease: "power3.inOut",
+        force3D: true,
       })
       .to(
-        ".gateway-layout, .feature-strip",
+        exitTargets,
         {
           autoAlpha: 0,
-          scale: 1.025,
-          duration: 0.55,
+          scale: 1.015,
+          duration: 0.46,
           ease: "power2.in",
+          force3D: true,
         },
-        0.25,
+        0.23,
       );
   };
 
+  const handleGoogleSignIn = async () => {
+    if (authLoading) {
+      return;
+    }
+
+    setAuthLoading("google");
+    setNotice("Opening secure Google sign-in...");
+
+    const supabase = createClient();
+    const redirectTo = `${window.location.origin}/auth/callback?next=/home`;
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+      },
+    });
+
+    if (error) {
+      setNotice(error.message);
+      setAuthLoading(null);
+    }
+  };
+
   const showComingSoon = (method: string) => {
-    setNotice(`${method} authentication will be connected in the next phase.`);
+    setNotice(`${method} access will be connected after user login is verified.`);
   };
 
   return (
-    <main ref={rootRef} className="gateway-shell">
+    <main
+      ref={rootRef}
+      className={`gateway-shell ${styles.gatewayRoot} ${styles.introRunning}`}
+    >
       <div className="background-grid" aria-hidden="true" />
       <div className="ambient ambient-one" aria-hidden="true" />
       <div className="ambient ambient-two" aria-hidden="true" />
       <div className="entry-wash" aria-hidden="true" />
 
-      <div className="intro-stage" aria-hidden="true">
-        <div ref={introMarkRef} className="intro-mark">
-          <span>ENER</span>
-
-          <span className="intro-leaf">
-            <Leaf strokeWidth={2.4} />
-          </span>
-
-          <span className="brand-green">VERSE</span>
+      <div className={styles.motionLayer}>
+        <div ref={motionBrandRef} className={styles.motionBrand}>
+          <EnerVerseLogo className={styles.motionLogo} showTagline />
         </div>
+      </div>
 
-        <p className="intro-subtitle">
-          POWERING PEOPLE. PROTECTING PLANET.
-        </p>
-
-        <span className="intro-energy-flash" />
+      <div className="park-visual" aria-hidden="true">
+        <CinematicPark />
       </div>
 
       <section className="gateway-layout">
         <div className="gateway-left">
-          <div ref={finalBrandRef} className="brand-lockup">
-            <div className="brand-word">
-              <span>ENER</span>
-
-              <span className="brand-leaf">
-                <Leaf strokeWidth={2.5} />
-              </span>
-
-              <span className="brand-green">VERSE</span>
-            </div>
-
-            <p>POWERING PEOPLE. PROTECTING PLANET.</p>
+          <div
+            ref={brandTargetRef}
+            className={styles.brandTarget}
+            aria-hidden="true"
+          >
+            <EnerVerseLogo className={styles.targetLogo} showTagline />
           </div>
 
           <div className="gateway-content">
@@ -518,91 +596,13 @@ export default function GatewayPage() {
               </article>
             </div>
           </div>
-
-          <div ref={parkRef} className="park-visual" aria-hidden="true">
-            <div className="park-sun" />
-
-            <div className="skyline">
-              <span className="building building-one" />
-              <span className="building building-two" />
-              <span className="building building-three" />
-              <span className="building building-four" />
-              <span className="building building-five" />
-              <span className="building building-six" />
-            </div>
-
-            <div className="wind-turbine">
-              <span className="turbine-mast" />
-              <span className="turbine-hub" />
-              <span className="turbine-blade blade-one" />
-              <span className="turbine-blade blade-two" />
-              <span className="turbine-blade blade-three" />
-            </div>
-
-            <div className="solar-canopy">
-              <span className="canopy-roof">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-
-              <span className="canopy-post" />
-            </div>
-
-            <div className="tree tree-one">
-              <i />
-              <span />
-            </div>
-
-            <div className="tree tree-two">
-              <i />
-              <span />
-            </div>
-
-            <div className="tree tree-three">
-              <i />
-              <span />
-            </div>
-
-            <div className="park-ground" />
-
-            <div className="smart-path">
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-
-            <svg
-              className="energy-river"
-              viewBox="0 0 900 240"
-              preserveAspectRatio="none"
-            >
-              <path
-                className="energy-line energy-line-wide"
-                d="M-20 235 C160 170 210 205 365 147 C525 88 650 145 920 18"
-              />
-
-              <path
-                className="energy-line energy-line-core"
-                d="M-20 235 C160 170 210 205 365 147 C525 88 650 145 920 18"
-              />
-
-              <path
-                className="energy-line energy-line-pulse"
-                d="M-20 235 C160 170 210 205 365 147 C525 88 650 145 920 18"
-              />
-            </svg>
-          </div>
         </div>
 
         <aside ref={cardRef} className="gateway-card">
           <div className="card-glow" aria-hidden="true" />
 
           <div className="card-emblem">
-            <Leaf size={24} strokeWidth={2.2} />
+            <Leaf size={23} strokeWidth={2.2} />
           </div>
 
           <p className="card-eyebrow">ENERVERSE GATEWAY</p>
@@ -642,16 +642,21 @@ export default function GatewayPage() {
             <button
               type="button"
               className="access-option"
-              onClick={() => showComingSoon("Google")}
+              onClick={handleGoogleSignIn}
+              disabled={authLoading === "google"}
             >
-              <span className="google-symbol">G</span>
-              Continue with Google
+              <span className="google-mark" aria-hidden="true">
+                <i className="google-blue">G</i>
+              </span>
+              {authLoading === "google"
+                ? "Opening Google..."
+                : "Continue with Google"}
             </button>
 
             <button
               type="button"
               className="access-option"
-              onClick={() => showComingSoon("Email")}
+              onClick={() => setIsEmailModalOpen(true)}
             >
               <Mail size={18} />
               Continue with Email
@@ -680,7 +685,7 @@ export default function GatewayPage() {
 
       <section className="feature-strip" aria-label="EnerVerse principles">
         <div className="feature-statement">
-          <Leaf size={22} />
+          <Leaf size={21} />
 
           <p>
             <strong>Purpose-powered.</strong>
@@ -691,20 +696,24 @@ export default function GatewayPage() {
         <div className="strip-divider" />
 
         <div className="strip-item">
-          <Building2 size={19} />
+          <Building2 size={18} />
           Smart infrastructure
         </div>
 
         <div className="strip-item">
-          <Zap size={19} />
+          <Zap size={18} />
           Clean-energy innovation
         </div>
 
         <div className="strip-item">
-          <Users size={19} />
+          <Users size={18} />
           Future-ready communities
         </div>
       </section>
+      <EmailAuthModal
+        open={isEmailModalOpen}
+        onClose={() => setIsEmailModalOpen(false)}
+      />
     </main>
   );
 }

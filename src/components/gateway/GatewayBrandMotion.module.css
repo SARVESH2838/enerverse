@@ -1,0 +1,109 @@
+.gatewayRoot {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.gatewayRoot :global(.gateway-content) > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.introRunning :global(.park-visual *) {
+  animation-play-state: paused !important;
+}
+
+.introRunning :global(.gateway-card) {
+  pointer-events: none;
+}
+
+.motionLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: visible;
+  contain: layout style paint;
+  pointer-events: none;
+}
+
+.motionBrand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.motionLogo :global(.enerverse-wordmark) {
+  justify-content: center;
+  font-size: clamp(4.4rem, 9.6vw, 10.4rem);
+}
+
+.motionLogo :global(.brand-tagline) {
+  margin-top: 15px;
+  font-size: clamp(0.58rem, 0.82vw, 0.82rem);
+  letter-spacing: 0.265em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.brandTarget {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.targetLogo :global(.enerverse-wordmark) {
+  font-size: clamp(1.68rem, 2.1vw, 2.15rem);
+}
+
+.targetLogo :global(.brand-tagline) {
+  margin-top: 8px;
+  font-size: 0.5rem;
+  letter-spacing: 0.215em;
+  white-space: nowrap;
+}
+
+@media (max-width: 880px) {
+  .targetLogo :global(.enerverse-wordmark) {
+    font-size: 1.88rem;
+  }
+
+  .motionLogo :global(.enerverse-wordmark) {
+    font-size: clamp(3.7rem, 14vw, 7rem);
+  }
+}
+
+@media (max-width: 600px) {
+  .targetLogo :global(.enerverse-wordmark) {
+    font-size: 1.72rem;
+  }
+
+  .targetLogo :global(.brand-tagline) {
+    font-size: 0.43rem;
+  }
+
+  .motionLogo :global(.enerverse-wordmark) {
+    font-size: clamp(3.15rem, 18vw, 5.2rem);
+  }
+
+  .motionLogo :global(.brand-tagline) {
+    margin-top: 12px;
+    padding-inline: 18px;
+    font-size: 0.5rem;
+    line-height: 1.6;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motionBrand {
+    filter: none !important;
+  }
+}
