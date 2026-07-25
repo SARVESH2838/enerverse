@@ -1,0 +1,51 @@
+.enerverse-logo {
+  display: inline-flex;
+  width: max-content;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #0b2118;
+  line-height: 1;
+}
+
+.enerverse-wordmark {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2rem;
+  font-weight: 950;
+  line-height: 0.82;
+  letter-spacing: -0.072em;
+}
+
+.enerverse-logo-dark {
+  color: #081b13;
+}
+
+.enerverse-logo-green {
+  color: #2e763b;
+}
+
+.enerverse-leaf-v {
+  display: block;
+  width: 0.82em;
+  height: 1.18em;
+  flex: 0 0 auto;
+  margin: -0.12em -0.035em -0.13em -0.015em;
+  overflow: visible;
+  transform: translateY(-0.025em) scale(1.08);
+  transform-origin: center bottom;
+}
+
+.brand-tagline {
+  display: block;
+  margin-top: 0.34rem;
+  padding-left: 0.06em;
+  color: #14291e;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.48rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.205em;
+  white-space: nowrap;
+}

@@ -8,48 +8,66 @@ export default function EnerVerseLogo({
   showTagline = false,
 }: EnerVerseLogoProps) {
   return (
-    <div className={`enerverse-brand ${className}`.trim()}>
-      <div
-        className="enerverse-wordmark"
-        role="img"
-        aria-label="EnerVerse"
-      >
-        <span className="wordmark-ener">ENER</span>
+    <span
+      className={`enerverse-logo ${className}`.trim()}
+      aria-label="EnerVerse"
+    >
+      <span className="enerverse-wordmark" aria-hidden="true">
+        <span className="enerverse-logo-dark">ENER</span>
 
-        <span className="logo-vmark" aria-hidden="true">
-          <svg viewBox="0 0 88 118" focusable="false">
-            <defs>
-              <linearGradient id="enerverseVGradient" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#77B94B" />
-                <stop offset="100%" stopColor="#2F6B3C" />
-              </linearGradient>
-            </defs>
+        <svg
+          className="enerverse-leaf-v"
+          viewBox="0 0 76 86"
+          xmlns="http://www.w3.org/2000/svg"
+          focusable="false"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient
+              id="enerverseLeafGradient"
+              x1="10"
+              y1="8"
+              x2="65"
+              y2="82"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop stopColor="#78C947" />
+              <stop offset="1" stopColor="#2F7D36" />
+            </linearGradient>
+          </defs>
 
-            <path
-              d="M7 36C20 41 33 58 44 84C55 58 68 41 81 36C70 66 58 91 44 112C30 91 18 66 7 36Z"
-              fill="url(#enerverseVGradient)"
-            />
-            <path
-              d="M42 30C31 16 32 8 43 2C52 11 52 21 42 30Z"
-              fill="#73B846"
-            />
-            <path
-              d="M47 32C54 17 64 13 76 19C72 31 61 36 47 32Z"
-              fill="#4D8D39"
-            />
-            <path
-              d="M38 33C31 20 20 17 10 23C16 34 26 38 38 33Z"
-              fill="#91C85D"
-            />
-          </svg>
-        </span>
+          <path
+            d="M37.8 78.5C35.7 60.1 26.4 38.4 8.7 18.7C25.1 20.1 37.4 29.7 42.3 44.4C42.2 56.5 40.7 68.2 37.8 78.5Z"
+            fill="url(#enerverseLeafGradient)"
+          />
 
-        <span className="wordmark-verse">VERSE</span>
-      </div>
+          <path
+            d="M37.8 78.5C40.2 58.1 50.2 34.8 68.1 14.4C52 16.5 40.1 27.1 34.2 43.6C34.2 56.3 35.4 68 37.8 78.5Z"
+            fill="url(#enerverseLeafGradient)"
+          />
+
+          <path
+            d="M38.2 25.5C29.8 18.7 29.5 8.9 37.8 2.6C46.1 9.2 46.2 18.4 38.2 25.5Z"
+            fill="#69B83F"
+          />
+
+          <path
+            d="M37.8 77.8C37.2 62.2 37.3 45.7 38.2 25.2"
+            fill="none"
+            stroke="#2E7734"
+            strokeWidth="3.3"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        <span className="enerverse-logo-green">ERSE</span>
+      </span>
 
       {showTagline ? (
-        <p className="brand-tagline">POWERING PEOPLE. PROTECTING PLANET.</p>
+        <span className="brand-tagline" aria-hidden="true">
+          POWERING PEOPLE. PROTECTING PLANET.
+        </span>
       ) : null}
-    </div>
+    </span>
   );
 }

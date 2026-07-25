@@ -287,21 +287,25 @@ export default async function HomePage() {
         </div>
 
         <div className={styles.systemGrid}>
-          <article className={`${styles.systemCard} ${styles.featuredSystem}`}>
+          <Link
+            href="/tile"
+            className={`${styles.systemCard} ${styles.featuredSystem}`}
+            aria-label="Open the EnerVerse Smart Tile scroll-assembly experience"
+          >
             <div className={styles.systemTop}>
               <span className={styles.systemIcon}>
                 <Footprints size={24} />
               </span>
-              <span className={styles.nextBadge}>NEXT INTERACTIVE PAGE</span>
+              <span className={styles.nextBadge}>INTERACTIVE EXPERIENCE</span>
             </div>
 
-            <div>
+            <div className={styles.featuredCardCopy}>
               <span className={styles.systemNumber}>01</span>
               <h3>Smart Tile System</h3>
               <p>
                 A bistable electromagnetic floor tile that converts a footstep
-                into multiple flux changes, conditions the output and stores it
-                for useful park loads.
+                into multiple magnetic-flux changes, conditions the output and
+                stores it for useful park loads.
               </p>
             </div>
 
@@ -312,10 +316,10 @@ export default async function HomePage() {
             </div>
 
             <div className={styles.systemLink}>
-              Scroll-assembly experience coming next
+              Enter the scroll-assembly experience
               <ArrowRight size={18} />
             </div>
-          </article>
+          </Link>
 
           <article className={styles.systemCard}>
             <div className={styles.systemTop}>
