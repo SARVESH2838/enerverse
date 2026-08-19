@@ -3,25 +3,26 @@
 import { useEffect, useState } from "react";
 
 import {
-  DEMO_EVENT,
+  getDemoEventName,
   defaultDemoState,
   loadDemoState,
   type GreenWalkDemoState,
 } from "./demo-state";
 
-export function useDemoState() {
+export function useDemoState(userId: string) {
   const [state, setState] = useState<GreenWalkDemoState>(defaultDemoState);
 
   useEffect(() => {
-    setState(loadDemoState());
-    const sync = () => setState(loadDemoState());
+    const eventName = getDemoEventName(userId);
+    setState(loadDemoState(userId));
+    const sync = () => setState(loadDemoState(userId));
     window.addEventListener("storage", sync);
-    window.addEventListener(DEMO_EVENT, sync);
+    window.addEventListener(eventName, sync);
     return () => {
       window.removeEventListener("storage", sync);
-      window.removeEventListener(DEMO_EVENT, sync);
+      window.removeEventListener(eventName, sync);
     };
-  }, []);
+  }, [userId]);
 
   return [state, setState] as const;
 }

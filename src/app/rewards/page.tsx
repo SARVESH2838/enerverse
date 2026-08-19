@@ -29,7 +29,7 @@ export default async function RewardsPage() {
           <aside className={pageStyles.heroSide}><strong>Reward philosophy</strong><small>Walk for health. Participate in renewable infrastructure. Use the resulting points for experiences that can benefit people, children and the wider community.</small></aside>
         </div>
       </section>
-      <section className={pageStyles.pageSection}><RewardCatalog /></section>
+      <section className={pageStyles.pageSection}><RewardCatalog userId={session.userId} /></section>
     </ParticipantShell>
   );
 }

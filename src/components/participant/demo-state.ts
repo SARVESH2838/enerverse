@@ -1,5 +1,13 @@
-export const DEMO_STORAGE_KEY = "enerverse-green-walk-demo-v1";
-export const DEMO_EVENT = "enerverse-green-walk-demo-update";
+export const DEMO_STORAGE_KEY = "enerverse-green-walk-demo-v2";
+export const DEMO_EVENT = "enerverse-green-walk-demo-update-v2";
+
+function scopedStorageKey(userId: string) {
+  return `${DEMO_STORAGE_KEY}:${userId}`;
+}
+
+function scopedEventName(userId: string) {
+  return `${DEMO_EVENT}:${userId}`;
+}
 
 export type DemoTransaction = {
   id: string;
@@ -72,11 +80,11 @@ function isDemoState(value: unknown): value is GreenWalkDemoState {
   );
 }
 
-export function loadDemoState(): GreenWalkDemoState {
+export function loadDemoState(userId: string): GreenWalkDemoState {
   if (typeof window === "undefined") return defaultDemoState;
 
   try {
-    const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
+    const raw = window.localStorage.getItem(scopedStorageKey(userId));
     if (!raw) return defaultDemoState;
     const parsed = JSON.parse(raw) as unknown;
     return isDemoState(parsed) ? parsed : defaultDemoState;
@@ -85,14 +93,18 @@ export function loadDemoState(): GreenWalkDemoState {
   }
 }
 
-export function saveDemoState(state: GreenWalkDemoState) {
+export function saveDemoState(userId: string, state: GreenWalkDemoState) {
   if (typeof window === "undefined") return;
 
-  window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state));
-  window.dispatchEvent(new CustomEvent(DEMO_EVENT, { detail: state }));
+  window.localStorage.setItem(scopedStorageKey(userId), JSON.stringify(state));
+  window.dispatchEvent(new CustomEvent(scopedEventName(userId), { detail: state }));
 }
 
-export function resetDemoState() {
-  saveDemoState(defaultDemoState);
+export function resetDemoState(userId: string) {
+  saveDemoState(userId, defaultDemoState);
   return defaultDemoState;
+}
+
+export function getDemoEventName(userId: string) {
+  return scopedEventName(userId);
 }

@@ -29,7 +29,7 @@ export default async function WalletPage() {
           <aside className={pageStyles.heroSide}><strong>Prototype wallet</strong><small>Phase 1 stores demo activity on this device. Supabase persistence arrives only after the participant UX and native sensor bridge are stable.</small></aside>
         </div>
       </section>
-      <section className={pageStyles.pageSection}><WalletPanel /></section>
+      <section className={pageStyles.pageSection}><WalletPanel userId={session.userId} /></section>
     </ParticipantShell>
   );
 }

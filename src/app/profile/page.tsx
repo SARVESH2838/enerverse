@@ -29,7 +29,7 @@ export default async function ProfilePage() {
           <aside className={pageStyles.heroSide}><strong>{session.email}</strong><small>Signed in securely through the existing EnerVerse authentication flow · role: {session.role}.</small></aside>
         </div>
       </section>
-      <section className={pageStyles.pageSection}><ProfilePanel /></section>
+      <section className={pageStyles.pageSection}><ProfilePanel userId={session.userId} /></section>
     </ParticipantShell>
   );
 }

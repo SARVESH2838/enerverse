@@ -5,8 +5,12 @@ import { Award, Flame, Footprints, Leaf, ShieldCheck, Trophy } from "lucide-reac
 import { useDemoState } from "./use-demo-state";
 import styles from "./participant-panels.module.css";
 
-export default function ProfilePanel() {
-  const [state] = useDemoState();
+type ProfilePanelProps = {
+  userId: string;
+};
+
+export default function ProfilePanel({ userId }: ProfilePanelProps) {
+  const [state] = useDemoState(userId);
   const achievements = [
     { title: "First Green Walk", detail: "Started verified Smart Path participation", Icon: Leaf },
     { title: "10K Green Steps", detail: "Crossed 10,000 lifetime demo Green Steps", Icon: Footprints },

@@ -5,8 +5,12 @@ import { ArrowDownLeft, ArrowUpRight, Coins, Footprints, ShieldCheck, WalletCard
 import { useDemoState } from "./use-demo-state";
 import styles from "./participant-panels.module.css";
 
-export default function WalletPanel() {
-  const [state] = useDemoState();
+type WalletPanelProps = {
+  userId: string;
+};
+
+export default function WalletPanel({ userId }: WalletPanelProps) {
+  const [state] = useDemoState(userId);
 
   return (
     <div className={styles.panelStack}>
@@ -14,7 +18,7 @@ export default function WalletPanel() {
         <div>
           <p>ENERPOINT WALLET</p>
           <h2>{state.points} <span>EP</span></h2>
-          <small>Demo balance · stored locally on this device</small>
+          <small>Demo balance · scoped to this signed-in account on this device</small>
         </div>
         <span className={styles.bigIcon}><WalletCards size={30} aria-hidden="true" /></span>
       </section>

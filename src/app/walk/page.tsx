@@ -35,7 +35,7 @@ export default async function WalkPage() {
       </section>
 
       <section className={pageStyles.pageSection}>
-        <GreenWalkDemo />
+        <GreenWalkDemo userId={session.userId} />
         <NativeStepProbe />
       </section>
     </ParticipantShell>

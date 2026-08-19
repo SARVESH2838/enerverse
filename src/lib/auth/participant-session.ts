@@ -21,6 +21,7 @@ function readMetadataString(
 }
 
 export type ParticipantSession = {
+  userId: string;
   email: string;
   displayName: string;
   firstName: string;
@@ -55,6 +56,7 @@ export async function requireParticipantSession(): Promise<ParticipantSession> {
   const avatarUrl = readMetadataString(metadata, ["avatar_url", "picture"]);
 
   return {
+    userId: user.id,
     email,
     displayName,
     firstName,

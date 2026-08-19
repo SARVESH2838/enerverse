@@ -35,19 +35,23 @@ function formatDuration(seconds: number) {
   return `${minutes}:${secs}`;
 }
 
-export default function GreenWalkDemo() {
+type GreenWalkDemoProps = {
+  userId: string;
+};
+
+export default function GreenWalkDemo({ userId }: GreenWalkDemoProps) {
   const [state, setState] = useState<GreenWalkDemoState>(defaultDemoState);
   const [hydrated, setHydrated] = useState(false);
   const [active, setActive] = useState(false);
 
   useEffect(() => {
-    setState(loadDemoState());
+    setState(loadDemoState(userId));
     setHydrated(true);
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
-    if (hydrated) saveDemoState(state);
-  }, [hydrated, state]);
+    if (hydrated) saveDemoState(userId, state);
+  }, [hydrated, state, userId]);
 
   useEffect(() => {
     if (!active) return;
@@ -105,7 +109,7 @@ export default function GreenWalkDemo() {
 
   const handleReset = () => {
     setActive(false);
-    setState(resetDemoState());
+    setState(resetDemoState(userId));
   };
 
   return (

@@ -16,8 +16,12 @@ const rewards = [
   { id: "space", category: "EXPLORE", title: "Space & science learning visit", description: "A future government/institution partnership concept. Access depends entirely on official permission and availability.", cost: 50, Icon: Gift, tag: "CONCEPT PARTNERSHIP" },
 ];
 
-export default function RewardCatalog() {
-  const [state, setState] = useDemoState();
+type RewardCatalogProps = {
+  userId: string;
+};
+
+export default function RewardCatalog({ userId }: RewardCatalogProps) {
+  const [state, setState] = useDemoState(userId);
   const [message, setMessage] = useState<string | null>(null);
 
   const redeem = (reward: (typeof rewards)[number]) => {
@@ -43,7 +47,7 @@ export default function RewardCatalog() {
     };
 
     setState(next);
-    saveDemoState(next);
+    saveDemoState(userId, next);
     setMessage(`${reward.title} reserved in demo mode.`);
   };
 
