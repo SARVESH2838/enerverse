@@ -110,6 +110,7 @@ export const energySystems: EnergySystem[] = [
     description:
       "The physical solar prototype informs a larger canopy and forecourt deployment for daytime renewable generation.",
     path: "Solar → Energy hub → Park",
+    href: "/solar",
   },
   {
     id: "wind",

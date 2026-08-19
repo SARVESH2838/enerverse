@@ -268,7 +268,7 @@ export default async function HomePage() {
                   key={system.id}
                   href={system.href}
                   className={cardClass}
-                  aria-label="Open the EnerVerse Smart Tile experience"
+                  aria-label={`Open the EnerVerse ${system.label} experience`}
                 >
                   {content}
                 </Link>
