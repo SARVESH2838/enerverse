@@ -54,6 +54,11 @@ export async function requireParticipantSession(): Promise<ParticipantSession> {
     "Participant";
   const firstName = displayName.split(/\s+/)[0] || "Participant";
   const avatarUrl = readMetadataString(metadata, ["avatar_url", "picture"]);
+  const role = resolveEnerVerseRole(user);
+
+  if (role === "operator") {
+    redirect("/home");
+  }
 
   return {
     userId: user.id,
@@ -62,6 +67,6 @@ export async function requireParticipantSession(): Promise<ParticipantSession> {
     firstName,
     avatarUrl,
     userInitial: firstName.charAt(0).toUpperCase() || "E",
-    role: resolveEnerVerseRole(user),
+    role,
   };
 }
