@@ -337,10 +337,10 @@ export default async function HomePage() {
                   communication and prototype planning. It is not live energy
                   telemetry.
                 </p>
-                <a className={styles.primaryButton} href="#command">
-                  View demo twin
+                <Link className={styles.primaryButton} href="/flow">
+                  Open interactive flow
                   <ArrowRight size={17} aria-hidden="true" />
-                </a>
+                </Link>
               </div>
             </div>
           </div>
