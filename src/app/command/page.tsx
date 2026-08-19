@@ -27,6 +27,7 @@ import {
   telemetryPath,
 } from "@/components/command/command-data";
 import EnerVerseLogo from "@/components/gateway/EnerVerseLogo";
+import { resolveEnerVerseRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
 import styles from "./command.module.css";
@@ -69,6 +70,10 @@ export default async function CommandPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  if (resolveEnerVerseRole(user) !== "operator") {
+    redirect("/walk");
+  }
 
   const metadata = user?.user_metadata as MetadataRecord | undefined;
   const email = user?.email ?? "Authenticated EnerVerse user";

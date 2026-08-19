@@ -1,0 +1,18 @@
+.hero { padding: 54px 0 30px; }
+.heroGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px,.8fr); gap: 34px; align-items: end; }
+.eyebrow { margin: 0 0 12px; color: #0b7446; font-size: .68rem; font-weight: 850; letter-spacing: .14em; }
+.hero h1 { margin: 0; max-width: 780px; font-size: clamp(2.5rem, 6vw, 5.7rem); line-height: .94; letter-spacing: -.065em; }
+.hero h1 span { display: block; color: #167447; }
+.heroDescription { max-width: 680px; margin: 22px 0 0; color: #68766e; line-height: 1.65; font-size: .96rem; }
+.heroSide { padding: 20px; border-radius: 22px; background: rgba(255,255,255,.8); border: 1px solid rgba(11,75,49,.12); }
+.heroSide small { display: block; color: #77847d; line-height: 1.5; }
+.heroSide strong { display: block; margin-bottom: 7px; font-size: 1rem; }
+.pageSection { padding: 20px 0 0; }
+.sectionLead { max-width: 760px; margin-bottom: 20px; }
+.sectionLead h2 { margin: 0; font-size: clamp(1.7rem, 3.5vw, 2.7rem); letter-spacing: -.04em; }
+.sectionLead p:not(.eyebrow) { color: #6b7971; line-height: 1.65; }
+@media (max-width: 800px) {
+  .hero { padding-top: 38px; }
+  .heroGrid { grid-template-columns: 1fr; align-items: start; }
+  .heroSide { max-width: 520px; }
+}

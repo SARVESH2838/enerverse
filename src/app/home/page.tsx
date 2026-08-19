@@ -26,6 +26,7 @@ import {
   type EnergySystemId,
   type EvidenceItemId,
 } from "@/components/home/home-data";
+import { resolveEnerVerseRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
 import { signOut } from "./actions";
@@ -86,6 +87,10 @@ export default async function HomePage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  if (resolveEnerVerseRole(user) !== "operator") {
+    redirect("/walk");
+  }
 
   const metadata = user?.user_metadata as MetadataRecord | undefined;
 
