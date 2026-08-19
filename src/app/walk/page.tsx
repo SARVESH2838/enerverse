@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import NativeStepProbe from "@/components/mobile/NativeStepProbe";
 import GreenWalkDemo from "@/components/participant/GreenWalkDemo";
 import ParticipantShell from "@/components/participant/ParticipantShell";
 import pageStyles from "@/components/participant/participant-page.module.css";
@@ -35,6 +36,7 @@ export default async function WalkPage() {
 
       <section className={pageStyles.pageSection}>
         <GreenWalkDemo />
+        <NativeStepProbe />
       </section>
     </ParticipantShell>
   );
