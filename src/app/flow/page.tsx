@@ -388,7 +388,7 @@ export default async function FlowPage() {
               park loads and future reward-system integration.
             </p>
           </div>
-          <Link href="/home#command" className={styles.commandButton}>
+          <Link href="/command" className={styles.commandButton}>
             Preview demo twin
             <ArrowRight size={17} aria-hidden="true" />
           </Link>
@@ -407,7 +407,7 @@ export default async function FlowPage() {
             <Link href="/tile">Smart Tile</Link>
             <Link href="/solar">Solar</Link>
             <Link href="/wind">Wind</Link>
-            <Link href="/home#command">Demo twin</Link>
+            <Link href="/command">Command Centre</Link>
           </nav>
           <span className={styles.footerMeta}>EnerVerse system simulation</span>
         </div>

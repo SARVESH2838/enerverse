@@ -117,7 +117,7 @@ export default async function HomePage() {
             <a href="#explorer">Park</a>
             <a href="#systems">Systems</a>
             <a href="#flow">Energy flow</a>
-            <a href="#command">Command Centre</a>
+            <Link href="/command">Command Centre</Link>
           </nav>
 
           <div className={styles.userArea}>
@@ -175,9 +175,9 @@ export default async function HomePage() {
                 <a className={styles.secondaryButton} href="#flow">
                   See energy flow
                 </a>
-                <a className={styles.secondaryButton} href="#command">
+                <Link className={styles.secondaryButton} href="/command">
                   Open demo twin
-                </a>
+                </Link>
               </div>
 
               <div className={styles.authLine}>
@@ -392,6 +392,10 @@ export default async function HomePage() {
                 <ShieldCheck size={18} aria-hidden="true" />
                 No fabricated technical performance values
               </div>
+              <Link className={styles.primaryButton} href="/command">
+                Open Command Centre
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
             </div>
 
             <div className={styles.commandGrid}>
@@ -427,7 +431,7 @@ export default async function HomePage() {
             <a href="#explorer">Park explorer</a>
             <a href="#systems">Systems</a>
             <a href="#flow">Energy flow</a>
-            <a href="#command">Demo twin</a>
+            <Link href="/command">Demo twin</Link>
           </nav>
 
           <span className={styles.footerMeta}>EnerVerse product demo</span>
@@ -438,7 +442,7 @@ export default async function HomePage() {
         <a href="#top">Home</a>
         <a href="#explorer">Park</a>
         <a href="#systems">Systems</a>
-        <a href="#command">Twin</a>
+        <Link href="/command">Twin</Link>
       </nav>
     </div>
   );
