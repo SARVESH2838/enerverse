@@ -120,6 +120,7 @@ export const energySystems: EnergySystem[] = [
     description:
       "The turbine hardware has been tested; its pillar-mounted placement inside the Smart Park remains a deployment concept.",
     path: "Wind → Energy hub → Park",
+    href: "/wind",
   },
 ];
 
