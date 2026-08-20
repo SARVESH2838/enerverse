@@ -55,10 +55,10 @@
 
 .headerInner {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
   align-items: center;
   gap: 32px;
-  width: min(1240px, calc(100% - 48px));
+  width: min(1800px, calc(100% - 48px));
   min-height: 78px;
   margin: 0 auto;
 }
@@ -80,7 +80,19 @@
   transition: color 160ms ease;
 }
 .desktopNav a:hover,
-.desktopNav a:focus-visible { color: var(--wind-green); outline: none; }
+.desktopNav a:focus-visible,
+.desktopNav .activeNav { color: var(--wind-green); outline: none; }
+.desktopNav a { position: relative; }
+.desktopNav .activeNav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--wind-green);
+}
 
 .userArea,
 .userIdentity { display: flex; align-items: center; }
@@ -815,6 +827,7 @@
 
 @media (max-width: 1180px) {
   .desktopNav { display: none; }
+  .headerInner { grid-template-columns: 1fr auto; }
   .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 74px; }
   .heroCopy { max-width: 760px; }
   .heroVisual { width: min(820px, 100%); }
@@ -900,7 +913,13 @@
     text-decoration: none;
   }
   .mobileNav a:hover,
-  .mobileNav a:focus-visible { color: #a9eb78; outline: none; }
+  .mobileNav a:focus-visible,
+  .mobileNav .activeMobileNav {
+    color: #a9eb78;
+    outline: none;
+    background: rgba(169, 235, 120, 0.08);
+    border-radius: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import EnerVerseLogo from "@/components/gateway/EnerVerseLogo";
+import SectionNav from "@/components/navigation/SectionNav";
 import SolarSimulator from "@/components/solar/SolarSimulator";
 import {
   credibilityRules,
@@ -29,6 +30,20 @@ import { signOut } from "@/app/home/actions";
 import styles from "./solar.module.css";
 
 export const dynamic = "force-dynamic";
+
+const solarDesktopNav = [
+  { id: "capture", label: "Capture", href: "#capture" },
+  { id: "understand", label: "Understand", href: "#understand" },
+  { id: "prototype", label: "Prototype", href: "#prototype" },
+  { id: "deploy", label: "Deploy", href: "#deploy" },
+];
+
+const solarMobileNav = [
+  { id: "capture", label: "Capture", href: "#capture" },
+  { id: "understand", label: "System", href: "#understand" },
+  { id: "prototype", label: "Prototype", href: "#prototype" },
+  { id: "deploy", label: "Deploy", href: "#deploy" },
+];
 
 export const metadata: Metadata = {
   title: "EnerVerse Solar | Adaptive Solar Canopy",
@@ -85,12 +100,12 @@ export default async function SolarPage() {
             <EnerVerseLogo className={styles.brand} showTagline />
           </Link>
 
-          <nav className={styles.desktopNav} aria-label="Solar page navigation">
-            <a href="#capture">Capture</a>
-            <a href="#understand">Understand</a>
-            <a href="#prototype">Prototype</a>
-            <a href="#deploy">Deploy</a>
-          </nav>
+          <SectionNav
+            items={solarDesktopNav}
+            className={styles.desktopNav}
+            activeClassName={styles.activeNav}
+            ariaLabel="Solar page navigation"
+          />
 
           <div className={styles.userArea}>
             <div className={styles.userIdentity}>
@@ -404,12 +419,12 @@ export default async function SolarPage() {
         </div>
       </footer>
 
-      <nav className={styles.mobileNav} aria-label="Solar mobile navigation">
-        <a href="#capture">Capture</a>
-        <a href="#understand">System</a>
-        <a href="#prototype">Prototype</a>
-        <a href="#deploy">Deploy</a>
-      </nav>
+      <SectionNav
+        items={solarMobileNav}
+        className={styles.mobileNav}
+        activeClassName={styles.activeMobileNav}
+        ariaLabel="Solar mobile navigation"
+      />
     </div>
   );
 }

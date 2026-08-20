@@ -99,6 +99,7 @@ export default function GatewayPage() {
             motionBrand.querySelector<HTMLElement>(".logo-vmark");
 
           root.classList.add(styles.introRunning);
+          root.classList.remove(styles.introSettled);
           introCompleteRef.current = false;
 
           /*
@@ -165,15 +166,12 @@ export default function GatewayPage() {
             onComplete: () => {
               introCompleteRef.current = true;
               root.classList.remove(styles.introRunning);
+              root.classList.add(styles.introSettled);
 
-              const settledDestination = calculateDestination();
-
-              gsap.set(motionBrand, {
-                x: settledDestination.x,
-                y: settledDestination.y,
-                scale: settledDestination.scale,
-                force3D: true,
-              });
+              // The animated logo hands off to the normal in-flow brand target.
+              // This prevents a full-screen fixed motion layer from remaining
+              // above content after the intro, especially inside Android WebView.
+              gsap.set(motionBrand, { autoAlpha: 0 });
             },
           });
 

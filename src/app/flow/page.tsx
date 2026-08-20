@@ -20,6 +20,7 @@ import {
 
 import { signOut } from "@/app/home/actions";
 import EnergyFlowLab from "@/components/flow/EnergyFlowLab";
+import SectionNav from "@/components/navigation/SectionNav";
 import {
   credibilityRules,
   flowSources,
@@ -33,6 +34,20 @@ import { createClient } from "@/lib/supabase/server";
 import styles from "./flow.module.css";
 
 export const dynamic = "force-dynamic";
+
+const flowDesktopNav = [
+  { id: "network", label: "Network", href: "#network" },
+  { id: "hub", label: "Energy Hub", href: "#hub" },
+  { id: "loads", label: "Park loads", href: "#loads" },
+  { id: "credibility", label: "Credibility", href: "#credibility" },
+];
+
+const flowMobileNav = [
+  { id: "home-route", label: "Home", href: "/home" },
+  { id: "network", label: "Network", href: "#network" },
+  { id: "hub", label: "Hub", href: "#hub" },
+  { id: "loads", label: "Loads", href: "#loads" },
+];
 
 export const metadata: Metadata = {
   title: "EnerVerse Flow | Unified Energy Network",
@@ -99,12 +114,12 @@ export default async function FlowPage() {
             <EnerVerseLogo className={styles.brand} showTagline />
           </Link>
 
-          <nav className={styles.desktopNav} aria-label="Energy Flow page navigation">
-            <a href="#network">Network</a>
-            <a href="#hub">Energy Hub</a>
-            <a href="#loads">Park loads</a>
-            <a href="#credibility">Credibility</a>
-          </nav>
+          <SectionNav
+            items={flowDesktopNav}
+            className={styles.desktopNav}
+            activeClassName={styles.activeNav}
+            ariaLabel="Energy Flow page navigation"
+          />
 
           <div className={styles.userArea}>
             <div className={styles.userIdentity}>
@@ -418,12 +433,12 @@ export default async function FlowPage() {
         </div>
       </footer>
 
-      <nav className={styles.mobileNav} aria-label="Mobile Flow destinations">
-        <Link href="/home">Home</Link>
-        <a href="#network">Network</a>
-        <a href="#hub">Hub</a>
-        <a href="#loads">Loads</a>
-      </nav>
+      <SectionNav
+        items={flowMobileNav}
+        className={styles.mobileNav}
+        activeClassName={styles.activeMobileNav}
+        ariaLabel="Mobile Flow destinations"
+      />
     </div>
   );
 }

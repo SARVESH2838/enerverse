@@ -19,6 +19,7 @@ import {
 
 import EnerVerseLogo from "@/components/gateway/EnerVerseLogo";
 import ParkExplorer from "@/components/home/ParkExplorer";
+import SectionNav from "@/components/navigation/SectionNav";
 import {
   commandStates,
   energySystems,
@@ -74,6 +75,21 @@ const evidenceIcons = {
   "park-model": Building2,
 } satisfies Record<EvidenceItemId, typeof Footprints>;
 
+const homeDesktopNav = [
+  { id: "top", label: "Home", href: "#top" },
+  { id: "explorer", label: "Park", href: "#explorer" },
+  { id: "systems", label: "Systems", href: "#systems" },
+  { id: "flow", label: "Energy flow", href: "#flow" },
+  { id: "command-route", label: "Command Centre", href: "/command" },
+];
+
+const homeMobileNav = [
+  { id: "top", label: "Home", href: "#top" },
+  { id: "explorer", label: "Park", href: "#explorer" },
+  { id: "systems", label: "Systems", href: "#systems" },
+  { id: "command-route", label: "Twin", href: "/command" },
+];
+
 export default async function HomePage() {
   const supabase = await createClient();
 
@@ -115,15 +131,12 @@ export default async function HomePage() {
             <EnerVerseLogo className={styles.brand} showTagline />
           </Link>
 
-          <nav className={styles.desktopNav} aria-label="Primary navigation">
-            <a className={styles.activeNav} href="#top">
-              Home
-            </a>
-            <a href="#explorer">Park</a>
-            <a href="#systems">Systems</a>
-            <a href="#flow">Energy flow</a>
-            <Link href="/command">Command Centre</Link>
-          </nav>
+          <SectionNav
+            items={homeDesktopNav}
+            className={styles.desktopNav}
+            activeClassName={styles.activeNav}
+            ariaLabel="Primary navigation"
+          />
 
           <div className={styles.userArea}>
             <div className={styles.userIdentity}>
@@ -244,9 +257,9 @@ export default async function HomePage() {
           </div>
 
           <div className={styles.systemGrid}>
-            {energySystems.map((system, index) => {
+            {energySystems.map((system) => {
               const Icon = systemIcons[system.id];
-              const cardClass = `${styles.systemCard} ${index === 0 ? styles.featuredSystem : ""}`;
+              const cardClass = styles.systemCard;
 
               const content = (
                 <>
@@ -404,11 +417,8 @@ export default async function HomePage() {
             </div>
 
             <div className={styles.commandGrid}>
-              {commandStates.map((state, index) => (
-                <article
-                  key={state.label}
-                  className={`${styles.commandCard} ${index === 0 ? styles.commandCardPrimary : ""}`}
-                >
+              {commandStates.map((state) => (
+                <article key={state.label} className={styles.commandCard}>
                   <div>
                     <span>{state.label}</span>
                     <Activity size={17} aria-hidden="true" />
@@ -443,12 +453,12 @@ export default async function HomePage() {
         </div>
       </footer>
 
-      <nav className={styles.mobileNav} aria-label="Mobile destinations">
-        <a href="#top">Home</a>
-        <a href="#explorer">Park</a>
-        <a href="#systems">Systems</a>
-        <Link href="/command">Twin</Link>
-      </nav>
+      <SectionNav
+        items={homeMobileNav}
+        className={styles.mobileNav}
+        activeClassName={styles.activeMobileNav}
+        ariaLabel="Mobile destinations"
+      />
     </div>
   );
 }

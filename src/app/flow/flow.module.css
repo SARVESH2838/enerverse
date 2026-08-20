@@ -48,7 +48,7 @@
   display: grid;
   grid-template-columns: minmax(210px, 1fr) auto minmax(240px, 1fr);
   align-items: center;
-  width: min(1440px, calc(100% - 48px));
+  width: min(1800px, calc(100% - 48px));
   min-height: 78px;
   margin: 0 auto;
 }
@@ -65,7 +65,19 @@
   font-weight: 760;
   transition: color 160ms ease;
 }
-.desktopNav a:hover { color: var(--forest); }
+.desktopNav a:hover,
+.desktopNav .activeNav { color: var(--forest); }
+.desktopNav a { position: relative; }
+.desktopNav .activeNav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--green);
+}
 
 .userArea { justify-self: end; display: flex; align-items: center; gap: 14px; }
 .userIdentity { display: flex; align-items: center; gap: 9px; }
@@ -621,7 +633,8 @@
     box-shadow: 0 18px 50px rgba(0,0,0,0.24);
     backdrop-filter: blur(14px);
   }
-  .mobileNav a { display: grid; place-items: center; color: #dcebd7; font-size: 0.65rem; font-weight: 820; }
+  .mobileNav a { display: grid; place-items: center; color: #dcebd7; font-size: 0.65rem; font-weight: 820; border-radius: 12px; }
+  .mobileNav .activeMobileNav { color: #0a1e10; background: #b8e79f; }
 }
 
 @media (prefers-reduced-motion: reduce) {

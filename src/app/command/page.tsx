@@ -20,6 +20,7 @@ import {
 
 import { signOut } from "@/app/home/actions";
 import CommandTwin from "@/components/command/CommandTwin";
+import SectionNav from "@/components/navigation/SectionNav";
 import {
   operationsLayers,
   participationPreview,
@@ -33,6 +34,20 @@ import { createClient } from "@/lib/supabase/server";
 import styles from "./command.module.css";
 
 export const dynamic = "force-dynamic";
+
+const commandDesktopNav = [
+  { id: "twin", label: "Digital Twin", href: "#twin" },
+  { id: "operations", label: "Operations", href: "#operations" },
+  { id: "provenance", label: "Provenance", href: "#provenance" },
+  { id: "telemetry", label: "Live path", href: "#telemetry" },
+];
+
+const commandMobileNav = [
+  { id: "home-route", label: "Home", href: "/home" },
+  { id: "twin", label: "Twin", href: "#twin" },
+  { id: "operations", label: "Layers", href: "#operations" },
+  { id: "provenance", label: "Trust", href: "#provenance" },
+];
 
 export const metadata: Metadata = {
   title: "EnerVerse Command | Digital Twin",
@@ -96,12 +111,12 @@ export default async function CommandPage() {
             <EnerVerseLogo className={styles.brand} showTagline />
           </Link>
 
-          <nav className={styles.desktopNav} aria-label="Command Centre navigation">
-            <a href="#twin">Digital Twin</a>
-            <a href="#operations">Operations</a>
-            <a href="#provenance">Provenance</a>
-            <a href="#telemetry">Live path</a>
-          </nav>
+          <SectionNav
+            items={commandDesktopNav}
+            className={styles.desktopNav}
+            activeClassName={styles.activeNav}
+            ariaLabel="Command Centre navigation"
+          />
 
           <div className={styles.userArea}>
             <div className={styles.userIdentity}>
@@ -416,12 +431,12 @@ export default async function CommandPage() {
         </div>
       </footer>
 
-      <nav className={styles.mobileNav} aria-label="Mobile Command destinations">
-        <Link href="/home">Home</Link>
-        <a href="#twin">Twin</a>
-        <a href="#operations">Layers</a>
-        <a href="#provenance">Trust</a>
-      </nav>
+      <SectionNav
+        items={commandMobileNav}
+        className={styles.mobileNav}
+        activeClassName={styles.activeMobileNav}
+        ariaLabel="Mobile Command destinations"
+      />
     </div>
   );
 }

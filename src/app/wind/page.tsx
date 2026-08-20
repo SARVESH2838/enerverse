@@ -21,6 +21,7 @@ import {
 
 import { signOut } from "@/app/home/actions";
 import EnerVerseLogo from "@/components/gateway/EnerVerseLogo";
+import SectionNav from "@/components/navigation/SectionNav";
 import WindLab from "@/components/wind/WindLab";
 import {
   credibilityRules,
@@ -36,6 +37,20 @@ import { createClient } from "@/lib/supabase/server";
 import styles from "./wind.module.css";
 
 export const dynamic = "force-dynamic";
+
+const windDesktopNav = [
+  { id: "airflow", label: "Airflow lab", href: "#airflow" },
+  { id: "mechanism", label: "Mechanism", href: "#mechanism" },
+  { id: "evidence", label: "Evidence", href: "#evidence" },
+  { id: "deploy", label: "WindWall", href: "#deploy" },
+];
+
+const windMobileNav = [
+  { id: "home-route", label: "Home", href: "/home", icon: "home" as const },
+  { id: "airflow", label: "Airflow", href: "#airflow", icon: "wind" as const },
+  { id: "mechanism", label: "Flap", href: "#mechanism", icon: "settings" as const },
+  { id: "evidence", label: "Evidence", href: "#evidence", icon: "flask" as const },
+];
 
 export const metadata: Metadata = {
   title: "EnerVerse Wind | Adaptive Flapping WindWall",
@@ -92,12 +107,12 @@ export default async function WindPage() {
             <EnerVerseLogo className={styles.brand} showTagline />
           </Link>
 
-          <nav className={styles.desktopNav} aria-label="Wind page navigation">
-            <a href="#airflow">Airflow lab</a>
-            <a href="#mechanism">Mechanism</a>
-            <a href="#evidence">Evidence</a>
-            <a href="#deploy">WindWall</a>
-          </nav>
+          <SectionNav
+            items={windDesktopNav}
+            className={styles.desktopNav}
+            activeClassName={styles.activeNav}
+            ariaLabel="Wind page navigation"
+          />
 
           <div className={styles.userArea}>
             <div className={styles.userIdentity}>
@@ -481,12 +496,12 @@ export default async function WindPage() {
         </div>
       </footer>
 
-      <nav className={styles.mobileNav} aria-label="Wind mobile navigation">
-        <Link href="/home"><Building2 size={18} /><span>Home</span></Link>
-        <a href="#airflow"><Wind size={18} /><span>Airflow</span></a>
-        <a href="#mechanism"><Settings2 size={18} /><span>Flap</span></a>
-        <a href="#evidence"><FlaskConical size={18} /><span>Evidence</span></a>
-      </nav>
+      <SectionNav
+        items={windMobileNav}
+        className={styles.mobileNav}
+        activeClassName={styles.activeMobileNav}
+        ariaLabel="Wind mobile navigation"
+      />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
@@ -19,7 +20,6 @@ import {
   CircuitBoard,
   Footprints,
   Gauge,
-  Layers3,
   Magnet,
   Pause,
   Play,
@@ -851,17 +851,19 @@ export default function TileExperience({
         </div>
 
         <div className={styles.introDiagram} aria-hidden="true">
-          <div className={styles.introTile}>
-            <span />
-            <span />
-            <span />
-            <span />
-            <div className={styles.introPulse} />
-          </div>
-
-          <div className={styles.diagramCaption}>
-            <Layers3 size={18} />
-            Seven visualised system layers
+          <div className={styles.introShowcase}>
+            <div className={styles.introShowcaseGlow} />
+            <div className={styles.introImageStage}>
+              <Image
+                src="/images/smart-tile/exploded-smart-tile-showcase.png"
+                alt=""
+                width={1115}
+                height={1578}
+                priority
+                className={styles.introShowcaseImage}
+                sizes="(max-width: 900px) 76vw, 520px"
+              />
+            </div>
           </div>
         </div>
 

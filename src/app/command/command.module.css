@@ -47,9 +47,9 @@
 
 .headerInner {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(220px, 1fr);
   align-items: center;
-  width: min(1280px, calc(100% - 48px));
+  width: min(1800px, calc(100% - 48px));
   min-height: 78px;
   margin: 0 auto;
 }
@@ -78,7 +78,19 @@
   transition: color 160ms ease;
 }
 
-.desktopNav a:hover { color: var(--green); }
+.desktopNav a:hover,
+.desktopNav .activeNav { color: var(--green); }
+.desktopNav a { position: relative; }
+.desktopNav .activeNav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--green);
+}
 
 .userArea {
   display: flex;
@@ -1081,7 +1093,8 @@
     text-decoration: none;
   }
 
-  .mobileNav a:hover { color: #fff; background: var(--green); }
+  .mobileNav a:hover,
+  .mobileNav .activeMobileNav { color: #fff; background: var(--green); }
 }
 
 @media (max-width: 620px) {
