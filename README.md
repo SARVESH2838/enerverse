@@ -16,7 +16,7 @@
   ·
   <a href="#android-app">Android App</a>
   ·
-  <a href="#license">License</a>
+  <a href="#copyright-and-source-availability">Source Availability</a>
 </p>
 
 ---
@@ -31,10 +31,10 @@ EnerVerse is a prototype smart-park ecosystem built around three environmental i
 
 The application combines these systems into a single experience with two clearly separated user roles:
 
-| Role | Experience |
-| --- | --- |
-| **Participant** | Green Walk, Wallet, Rewards, Profile |
-| **Operator** | Smart Park Home, Smart Tile, Solar, Wind, Unified Energy Flow, Command Centre |
+| Role            | Experience                                                                    |
+| --------------- | ----------------------------------------------------------------------------- |
+| **Participant** | Green Walk, Wallet, Rewards, Profile                                          |
+| **Operator**    | Smart Park Home, Smart Tile, Solar, Wind, Unified Energy Flow, Command Centre |
 
 EnerVerse deliberately separates **prototype evidence, simulation, calculated states, and future live telemetry** rather than presenting estimated values as measured hardware performance.
 
@@ -108,18 +108,18 @@ Smart Path / tile-zone proximity is treated as a separate verification layer and
 
 ## Technology Stack
 
-| Layer | Technology |
-| --- | --- |
-| Web framework | Next.js 16 |
-| UI | React 19 + TypeScript |
-| Authentication | Supabase Auth |
-| Session / SSR auth | `@supabase/ssr` |
-| Animation | GSAP + ScrollTrigger |
-| 3D / visual systems | Three.js |
-| Icons | Lucide React |
-| Android shell | Capacitor 8 |
-| Native Android | Java |
-| Hosting | Vercel |
+| Layer               | Technology            |
+| ------------------- | --------------------- |
+| Web framework       | Next.js 16            |
+| UI                  | React 19 + TypeScript |
+| Authentication      | Supabase Auth         |
+| Session / SSR auth  | `@supabase/ssr`       |
+| Animation           | GSAP + ScrollTrigger  |
+| 3D / visual systems | Three.js              |
+| Icons               | Lucide React          |
+| Android shell       | Capacitor 8           |
+| Native Android      | Java                  |
+| Hosting             | Vercel                |
 
 ## Project Structure
 
@@ -304,11 +304,19 @@ npm run build
 
 For substantial changes, create a focused branch and keep commits scoped to one feature or fix.
 
-## License
+## Copyright and Source Availability
 
-The **software source code** in this repository is licensed under the [MIT License](LICENSE).
+Copyright © 2026 SARVESH2838. All rights reserved.
 
-**Important IP notice:** the EnerVerse name, logo, branding, hardware designs, industrial-design material, physical prototypes, rendered engineering assets, and patentable hardware concepts are **not licensed under the MIT software license unless explicitly stated otherwise**. Those materials remain reserved by their respective rights holder(s).
+This repository is publicly accessible for portfolio review, educational evaluation,
+project demonstration, and technical assessment.
+
+No permission is granted to reproduce, redistribute, sublicense, sell, commercially use,
+or incorporate substantial portions of this source code into another product without
+prior written permission from the copyright holder.
+
+EnerVerse branding, logos, visual assets, engineering renders, hardware concepts,
+prototype designs, and associated intellectual property are also reserved.
 
 ## Disclaimer
 
