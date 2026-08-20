@@ -3,26 +3,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  Activity,
   ArrowRight,
   BatteryCharging,
   Building2,
   CheckCircle2,
-  ChevronRight,
   CircleGauge,
   Footprints,
-  Grid3X3,
   Leaf,
   LogOut,
-  PanelTop,
   ShieldCheck,
-  Sparkles,
   SunMedium,
-  Users,
   Wind,
-  Zap,
 } from "lucide-react";
 
 import EnerVerseLogo from "@/components/gateway/EnerVerseLogo";
+import ParkExplorer from "@/components/home/ParkExplorer";
+import SectionNav from "@/components/navigation/SectionNav";
+import {
+  commandStates,
+  energySystems,
+  evidenceItems,
+  type EnergySystemId,
+  type EvidenceItemId,
+} from "@/components/home/home-data";
+import { resolveEnerVerseRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
 import { signOut } from "./actions";
@@ -33,7 +38,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "EnerVerse Home | Intelligent Energy Ecosystem",
   description:
-    "Explore the EnerVerse smart park, smart tile, solar, wind and command-centre ecosystem.",
+    "Explore the EnerVerse Master Smart Park, its three energy inputs, unified flow and digital-twin concept.",
 };
 
 type MetadataRecord = Record<string, unknown>;
@@ -57,6 +62,34 @@ function readMetadataString(
   return null;
 }
 
+const systemIcons = {
+  tile: Footprints,
+  solar: SunMedium,
+  wind: Wind,
+} satisfies Record<EnergySystemId, typeof Footprints>;
+
+const evidenceIcons = {
+  tile: Footprints,
+  solar: SunMedium,
+  wind: Wind,
+  "park-model": Building2,
+} satisfies Record<EvidenceItemId, typeof Footprints>;
+
+const homeDesktopNav = [
+  { id: "top", label: "Home", href: "#top" },
+  { id: "explorer", label: "Park", href: "#explorer" },
+  { id: "systems", label: "Systems", href: "#systems" },
+  { id: "flow", label: "Energy flow", href: "#flow" },
+  { id: "command-route", label: "Command Centre", href: "/command" },
+];
+
+const homeMobileNav = [
+  { id: "top", label: "Home", href: "#top" },
+  { id: "explorer", label: "Park", href: "#explorer" },
+  { id: "systems", label: "Systems", href: "#systems" },
+  { id: "command-route", label: "Twin", href: "/command" },
+];
+
 export default async function HomePage() {
   const supabase = await createClient();
 
@@ -71,6 +104,10 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (resolveEnerVerseRole(user) !== "operator") {
+    redirect("/walk");
+  }
+
   const metadata = user?.user_metadata as MetadataRecord | undefined;
 
   const email = user?.email ?? "Authenticated EnerVerse user";
@@ -80,517 +117,348 @@ export default async function HomePage() {
     "Explorer";
 
   const firstName = displayName.split(/\s+/)[0] || "Explorer";
-
-  const avatarUrl = readMetadataString(metadata, [
-    "avatar_url",
-    "picture",
-  ]);
-
+  const avatarUrl = readMetadataString(metadata, ["avatar_url", "picture"]);
   const userInitial = firstName.charAt(0).toUpperCase() || "E";
 
   return (
-    <main className={styles.page}>
-      <div className={styles.backgroundGrid} aria-hidden="true" />
-      <div className={styles.ambientTop} aria-hidden="true" />
-      <div className={styles.ambientBottom} aria-hidden="true" />
+    <div className={styles.page}>
+      <div className={styles.ambientOne} aria-hidden="true" />
+      <div className={styles.ambientTwo} aria-hidden="true" />
 
       <header className={styles.header}>
-        <Link href="/home" className={styles.brandLink} aria-label="EnerVerse home">
-          <EnerVerseLogo className={styles.brand} showTagline />
-        </Link>
-
-        <nav className={styles.nav} aria-label="Primary navigation">
-          <Link className={styles.activeNav} href="/home">
-            Home
+        <div className={styles.headerInner}>
+          <Link href="/home" className={styles.brandLink} aria-label="EnerVerse home">
+            <EnerVerseLogo className={styles.brand} showTagline />
           </Link>
-          <a href="#systems">Ecosystem</a>
-          <a href="#flow">Energy flow</a>
-          <a href="#roadmap">Roadmap</a>
-        </nav>
 
-        <div className={styles.userArea}>
-          <div className={styles.userIdentity}>
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt=""
-                referrerPolicy="no-referrer"
-                className={styles.avatar}
-              />
-            ) : (
-              <span className={styles.avatarFallback}>{userInitial}</span>
-            )}
+          <SectionNav
+            items={homeDesktopNav}
+            className={styles.desktopNav}
+            activeClassName={styles.activeNav}
+            ariaLabel="Primary navigation"
+          />
 
-            <div>
-              <strong>{firstName}</strong>
-              <span>Explorer access</span>
+          <div className={styles.userArea}>
+            <div className={styles.userIdentity}>
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className={styles.avatar}
+                />
+              ) : (
+                <span className={styles.avatarFallback}>{userInitial}</span>
+              )}
+
+              <div className={styles.userText}>
+                <strong>{firstName}</strong>
+                <span>Explorer access</span>
+              </div>
             </div>
-          </div>
 
-          <form action={signOut}>
-            <button className={styles.signOutButton} type="submit">
-              <LogOut size={17} />
-              <span>Sign out</span>
-            </button>
-          </form>
+            <form action={signOut}>
+              <button className={styles.signOutButton} type="submit">
+                <LogOut size={17} aria-hidden="true" />
+                <span>Sign out</span>
+              </button>
+            </form>
+          </div>
         </div>
       </header>
 
-      <section className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <div className={styles.eyebrow}>
-            <Sparkles size={16} />
-            INTELLIGENT CLEAN-ENERGY ECOSYSTEM
-          </div>
+      <main>
+        <section id="top" className={styles.hero}>
+          <div className={styles.heroGrid}>
+            <div className={styles.heroCopy}>
+              <p className={styles.eyebrow}>INTELLIGENT CLEAN-ENERGY ECOSYSTEM</p>
 
-          <h1>
-            One park.
-            <span> Three energy streams.</span>
-            <strong> One connected future.</strong>
-          </h1>
+              <h1>
+                One park.
+                <span>Three energy streams.</span>
+                One connected future.
+              </h1>
 
-          <p className={styles.heroDescription}>
-            EnerVerse unifies human movement, solar generation and wind energy
-            into one monitored public-space ecosystem designed for cleaner,
-            safer and more resilient communities.
-          </p>
+              <p className={styles.heroDescription}>
+                EnerVerse brings human movement, sunlight and urban wind into
+                one visible public ecosystem, designed around a real Smart
+                Energy Park concept and supported by physical prototype work.
+              </p>
 
-          <div className={styles.heroActions}>
-            <a className={styles.primaryAction} href="#systems">
-              Explore the ecosystem
-              <ArrowRight size={19} />
-            </a>
-
-            <a className={styles.secondaryAction} href="#flow">
-              See how energy moves
-              <ChevronRight size={18} />
-            </a>
-          </div>
-
-          <div className={styles.trustLine}>
-            <ShieldCheck size={18} />
-            <span>
-              Securely signed in as <strong>{email}</strong>
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.heroVisual}>
-          <div className={styles.visualFrame}>
-            <Image
-              src="/images/enerverse-park-no-windmill-fixed.png"
-              alt="EnerVerse smart park ecosystem"
-              fill
-              priority
-              sizes="(max-width: 980px) 100vw, 52vw"
-              className={styles.parkImage}
-            />
-
-            <div className={styles.visualShade} />
-
-            <div className={styles.liveBadge}>
-              <span className={styles.liveDot} />
-              PROTOTYPE ECOSYSTEM ACTIVE
-            </div>
-
-            <article className={`${styles.floatCard} ${styles.tileCard}`}>
-              <span className={styles.floatIcon}>
-                <Footprints size={18} />
-              </span>
-              <div>
-                <strong>Smart Tile</strong>
-                <span>Human energy input</span>
+              <div className={styles.heroActions}>
+                <a className={styles.primaryButton} href="#explorer">
+                  Explore the park
+                  <ArrowRight size={18} aria-hidden="true" />
+                </a>
+                <a className={styles.secondaryButton} href="#flow">
+                  See energy flow
+                </a>
+                <Link className={styles.secondaryButton} href="/command">
+                  Open demo twin
+                </Link>
               </div>
-            </article>
 
-            <article className={`${styles.floatCard} ${styles.solarCard}`}>
-              <span className={styles.floatIcon}>
-                <SunMedium size={18} />
-              </span>
-              <div>
-                <strong>Solar Canopy</strong>
-                <span>Daylight generation</span>
+              <div className={styles.authLine}>
+                <ShieldCheck size={17} aria-hidden="true" />
+                <span>
+                  Secure EnerVerse session · <strong>{email}</strong>
+                </span>
               </div>
-            </article>
+            </div>
 
-            <article className={`${styles.floatCard} ${styles.windCard}`}>
-              <span className={styles.floatIcon}>
-                <Wind size={18} />
-              </span>
-              <div>
-                <strong>VAWT System</strong>
-                <span>Urban wind capture</span>
+            <div className={styles.heroVisual}>
+              <div className={styles.heroImageFrame}>
+                <Image
+                  src="/images/enerverse-park.png"
+                  alt="EnerVerse Master Smart Park"
+                  fill
+                  priority
+                  className={styles.heroImage}
+                  sizes="(max-width: 980px) 100vw, 54vw"
+                />
+                <div className={styles.heroImageShade} aria-hidden="true" />
+                <div className={styles.heroImageCaption}>
+                  <span>MASTER SMART PARK</span>
+                  <strong>
+                    A physical ecosystem, not four disconnected inventions.
+                  </strong>
+                </div>
               </div>
+            </div>
+          </div>
+
+          <div className={styles.heroStats} aria-label="EnerVerse overview">
+            <article>
+              <strong>3</strong>
+              <span>Renewable inputs</span>
             </article>
+            <article>
+              <strong>1</strong>
+              <span>Unified energy hub</span>
+            </article>
+            <article>
+              <strong>6</strong>
+              <span>Connected park zones</span>
+            </article>
+          </div>
+        </section>
 
-            <div className={styles.visualCaption}>
-              <span>ENERGY SOURCE MAP</span>
-              <strong>Generation → Storage → Smart park services</strong>
+        <ParkExplorer />
+
+        <section id="systems" className={styles.section}>
+          <p className={styles.eyebrow}>02 / ENERGY INPUTS</p>
+          <div className={styles.sectionHeading}>
+            <h2>Three environmental inputs. One shared purpose.</h2>
+            <p>
+              Each source is presented according to its real prototype or
+              concept status, without presenting estimated output as measured
+              field performance.
+            </p>
+          </div>
+
+          <div className={styles.systemGrid}>
+            {energySystems.map((system) => {
+              const Icon = systemIcons[system.id];
+              const cardClass = styles.systemCard;
+
+              const content = (
+                <>
+                  <div className={styles.systemCardTop}>
+                    <span className={styles.systemIcon}>
+                      <Icon size={24} aria-hidden="true" />
+                    </span>
+                    <span className={styles.statusPill}>{system.status}</span>
+                  </div>
+
+                  <p className={styles.systemInput}>{system.input}</p>
+                  <h3>{system.label}</h3>
+                  <p className={styles.systemDescription}>{system.description}</p>
+
+                  <div className={styles.systemPath}>
+                    <span>{system.path}</span>
+                    {system.href ? <ArrowRight size={17} aria-hidden="true" /> : null}
+                  </div>
+                </>
+              );
+
+              return system.href ? (
+                <Link
+                  key={system.id}
+                  href={system.href}
+                  className={cardClass}
+                  aria-label={`Open the EnerVerse ${system.label} experience`}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <article key={system.id} className={cardClass}>
+                  {content}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="flow" className={styles.flowSection}>
+          <div className={styles.section}>
+            <p className={styles.eyebrow}>03 / UNIFIED ENERGY FLOW</p>
+            <h2 className={styles.flowTitle}>
+              From environmental input to useful community power.
+            </h2>
+
+            <div className={styles.flowCard}>
+              <div className={styles.flowDiagram}>
+                <div className={styles.sourceStack}>
+                  <div className={styles.flowNode}>
+                    <Footprints size={20} aria-hidden="true" />
+                    <span>Smart Tile</span>
+                    <i aria-label="Independent source" />
+                  </div>
+                  <div className={styles.flowNode}>
+                    <SunMedium size={20} aria-hidden="true" />
+                    <span>Solar</span>
+                    <i aria-label="Independent source" />
+                  </div>
+                  <div className={styles.flowNode}>
+                    <Wind size={20} aria-hidden="true" />
+                    <span>Wind</span>
+                    <i aria-label="Independent source" />
+                  </div>
+                </div>
+
+                <div className={styles.flowBridge} aria-hidden="true">
+                  <span />
+                  <ArrowRight size={24} />
+                </div>
+
+                <div className={styles.outputFlow}>
+                  <div className={`${styles.flowNode} ${styles.primaryFlowNode}`}>
+                    <CircleGauge size={20} aria-hidden="true" />
+                    <span>Energy Hub</span>
+                  </div>
+                  <ArrowRight className={styles.flowArrow} size={20} aria-hidden="true" />
+                  <div className={styles.flowNode}>
+                    <BatteryCharging size={20} aria-hidden="true" />
+                    <span>Storage / Distribution</span>
+                  </div>
+                  <ArrowRight className={styles.flowArrow} size={20} aria-hidden="true" />
+                  <div className={styles.flowNode}>
+                    <Leaf size={20} aria-hidden="true" />
+                    <span>Park Loads</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.flowFooter}>
+                <p>
+                  <strong>CONCEPT</strong> · System-flow visualization for
+                  communication and prototype planning. It is not live energy
+                  telemetry.
+                </p>
+                <Link className={styles.primaryButton} href="/flow">
+                  Open interactive flow
+                  <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className={styles.metrics} aria-label="EnerVerse overview">
-        <article>
-          <span className={styles.metricIcon}>
-            <Zap size={20} />
-          </span>
-          <div>
-            <strong>3</strong>
-            <span>Renewable inputs</span>
-          </div>
-        </article>
-
-        <article>
-          <span className={styles.metricIcon}>
-            <CircleGauge size={20} />
-          </span>
-          <div>
-            <strong>1</strong>
-            <span>Unified command centre</span>
-          </div>
-        </article>
-
-        <article>
-          <span className={styles.metricIcon}>
-            <Grid3X3 size={20} />
-          </span>
-          <div>
-            <strong>4</strong>
-            <span>Connected system modules</span>
-          </div>
-        </article>
-
-        <article>
-          <span className={styles.metricIcon}>
-            <CheckCircle2 size={20} />
-          </span>
-          <div>
-            <strong>Live</strong>
-            <span>Prototype experience</span>
-          </div>
-        </article>
-      </section>
-
-      <section id="systems" className={styles.section}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <span>01 / CORE SYSTEMS</span>
-            <h2>Built as one ecosystem, not four disconnected inventions.</h2>
+        <section className={`${styles.section} ${styles.evidenceSection}`}>
+          <div className={styles.evidenceIntro}>
+            <p className={styles.eyebrow}>04 / PROTOTYPE-LED ENGINEERING</p>
+            <h2>Evidence before spectacle.</h2>
+            <p>
+              EnerVerse separates physical prototype work from future park
+              deployment concepts. Simulation and concept states are never
+              presented as live measurements.
+            </p>
           </div>
 
-          <p>
-            Every module has a clear role: generate, condition, store, monitor
-            or deliver energy where the park needs it.
-          </p>
-        </div>
+          <div className={styles.evidenceGrid}>
+            {evidenceItems.map((item) => {
+              const Icon = evidenceIcons[item.id];
 
-        <div className={styles.systemGrid}>
-          <Link
-            href="/tile"
-            className={`${styles.systemCard} ${styles.featuredSystem}`}
-            aria-label="Open the EnerVerse Smart Tile scroll-assembly experience"
-          >
-            <div className={styles.systemTop}>
-              <span className={styles.systemIcon}>
-                <Footprints size={24} />
-              </span>
-              <span className={styles.nextBadge}>INTERACTIVE EXPERIENCE</span>
-            </div>
+              return (
+                <article key={item.id} className={styles.evidenceCard}>
+                  <span className={styles.evidenceIcon}>
+                    <Icon size={22} aria-hidden="true" />
+                  </span>
+                  <h3>{item.name}</h3>
+                  <p>{item.note}</p>
+                  <span className={styles.evidenceStatus}>
+                    <CheckCircle2 size={15} aria-hidden="true" />
+                    {item.status}
+                  </span>
+                </article>
+              );
+            })}
+          </div>
+        </section>
 
-            <div className={styles.featuredCardCopy}>
-              <span className={styles.systemNumber}>01</span>
-              <h3>Smart Tile System</h3>
+        <section id="command" className={`${styles.section} ${styles.commandSection}`}>
+          <div className={styles.commandPanel}>
+            <div className={styles.commandIntro}>
+              <span className={styles.demoPill}>DEMO DIGITAL TWIN · SIMULATION</span>
+              <h2>The park, made understandable.</h2>
               <p>
-                A bistable electromagnetic floor tile that converts a footstep
-                into multiple magnetic-flux changes, conditions the output and
-                stores it for useful park loads.
+                A qualitative Command Centre preview brings energy inputs,
+                routing, storage concepts and park loads into one calm
+                operational view.
               </p>
+              <div className={styles.commandCredibility}>
+                <ShieldCheck size={18} aria-hidden="true" />
+                No fabricated technical performance values
+              </div>
+              <Link className={styles.primaryButton} href="/command">
+                Open Command Centre
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
             </div>
 
-            <div className={styles.systemTags}>
-              <span>Snap-through</span>
-              <span>Electromagnetic</span>
-              <span>Supercapacitor</span>
+            <div className={styles.commandGrid}>
+              {commandStates.map((state) => (
+                <article key={state.label} className={styles.commandCard}>
+                  <div>
+                    <span>{state.label}</span>
+                    <Activity size={17} aria-hidden="true" />
+                  </div>
+                  <strong>{state.value}</strong>
+                  <p>{state.note}</p>
+                </article>
+              ))}
             </div>
-
-            <div className={styles.systemLink}>
-              Enter the scroll-assembly experience
-              <ArrowRight size={18} />
-            </div>
-          </Link>
-
-          <article className={styles.systemCard}>
-            <div className={styles.systemTop}>
-              <span className={styles.systemIcon}>
-                <SunMedium size={24} />
-              </span>
-              <span className={styles.statusBadge}>SOLAR</span>
-            </div>
-
-            <div>
-              <span className={styles.systemNumber}>02</span>
-              <h3>Solar Canopy</h3>
-              <p>
-                A public-space canopy concept combining solar collection,
-                shading, cooling and intelligent performance monitoring.
-              </p>
-            </div>
-
-            <div className={styles.systemTags}>
-              <span>Canopy</span>
-              <span>Cooling</span>
-              <span>Monitoring</span>
-            </div>
-          </article>
-
-          <article className={styles.systemCard}>
-            <div className={styles.systemTop}>
-              <span className={styles.systemIcon}>
-                <Wind size={24} />
-              </span>
-              <span className={styles.statusBadge}>WIND</span>
-            </div>
-
-            <div>
-              <span className={styles.systemNumber}>03</span>
-              <h3>Vertical-Axis Wind</h3>
-              <p>
-                A compact VAWT concept designed for multidirectional urban wind
-                and smooth visual integration into the EnerVerse park.
-              </p>
-            </div>
-
-            <div className={styles.systemTags}>
-              <span>VAWT</span>
-              <span>Urban wind</span>
-              <span>Low-noise</span>
-            </div>
-          </article>
-
-          <article className={styles.systemCard}>
-            <div className={styles.systemTop}>
-              <span className={styles.systemIcon}>
-                <CircleGauge size={24} />
-              </span>
-              <span className={styles.statusBadge}>CONTROL</span>
-            </div>
-
-            <div>
-              <span className={styles.systemNumber}>04</span>
-              <h3>Command Centre</h3>
-              <p>
-                The digital layer that connects generation, storage, usage,
-                safety and community-facing information in one interface.
-              </p>
-            </div>
-
-            <div className={styles.systemTags}>
-              <span>Dashboard</span>
-              <span>Priority loads</span>
-              <span>Insights</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="flow" className={`${styles.section} ${styles.flowSection}`}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <span>02 / ENERGY FLOW</span>
-            <h2>From environmental input to useful community power.</h2>
           </div>
-
-          <p>
-            The website explains the full energy journey without inventing live
-            production claims before real sensors are connected.
-          </p>
-        </div>
-
-        <div className={styles.flowTrack}>
-          <article>
-            <span className={styles.flowStep}>01</span>
-            <div className={styles.flowIcon}>
-              <Leaf size={24} />
-            </div>
-            <h3>Generate</h3>
-            <p>Footsteps, sunlight and wind enter the ecosystem.</p>
-          </article>
-
-          <div className={styles.flowConnector} aria-hidden="true">
-            <span />
-          </div>
-
-          <article>
-            <span className={styles.flowStep}>02</span>
-            <div className={styles.flowIcon}>
-              <PanelTop size={24} />
-            </div>
-            <h3>Convert</h3>
-            <p>Mechanical and environmental inputs become electrical output.</p>
-          </article>
-
-          <div className={styles.flowConnector} aria-hidden="true">
-            <span />
-          </div>
-
-          <article>
-            <span className={styles.flowStep}>03</span>
-            <div className={styles.flowIcon}>
-              <BatteryCharging size={24} />
-            </div>
-            <h3>Store</h3>
-            <p>Conditioned energy is held for stable, useful delivery.</p>
-          </article>
-
-          <div className={styles.flowConnector} aria-hidden="true">
-            <span />
-          </div>
-
-          <article>
-            <span className={styles.flowStep}>04</span>
-            <div className={styles.flowIcon}>
-              <CircleGauge size={24} />
-            </div>
-            <h3>Monitor</h3>
-            <p>The command centre makes system behaviour understandable.</p>
-          </article>
-
-          <div className={styles.flowConnector} aria-hidden="true">
-            <span />
-          </div>
-
-          <article>
-            <span className={styles.flowStep}>05</span>
-            <div className={styles.flowIcon}>
-              <Building2 size={24} />
-            </div>
-            <h3>Power</h3>
-            <p>Energy supports lighting, information and priority park loads.</p>
-          </article>
-        </div>
-      </section>
-
-      <section className={`${styles.section} ${styles.impactSection}`}>
-        <div className={styles.impactCopy}>
-          <span>03 / PURPOSE</span>
-          <h2>Powering people. Protecting planet.</h2>
-          <p>
-            EnerVerse is designed as more than an energy installation. It is a
-            public-space platform where sustainability, wellness, learning and
-            resilience are experienced together.
-          </p>
-
-          <div className={styles.impactChecks}>
-            <span>
-              <CheckCircle2 size={18} />
-              Makes clean-energy systems visible and understandable
-            </span>
-            <span>
-              <CheckCircle2 size={18} />
-              Turns public participation into measurable engagement
-            </span>
-            <span>
-              <CheckCircle2 size={18} />
-              Supports smarter use of local renewable generation
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.impactGrid}>
-          <article>
-            <Users size={25} />
-            <strong>Community-first</strong>
-            <span>Designed around people, activity and public value.</span>
-          </article>
-
-          <article>
-            <Leaf size={25} />
-            <strong>Climate-aware</strong>
-            <span>Combines multiple renewable inputs in one place.</span>
-          </article>
-
-          <article>
-            <Building2 size={25} />
-            <strong>Urban-ready</strong>
-            <span>Built as a scalable concept for campuses and public parks.</span>
-          </article>
-
-          <article>
-            <ShieldCheck size={25} />
-            <strong>Resilience-minded</strong>
-            <span>Connects monitoring, safety and priority-load thinking.</span>
-          </article>
-        </div>
-      </section>
-
-      <section id="roadmap" className={`${styles.section} ${styles.roadmapSection}`}>
-        <div className={styles.sectionHeading}>
-          <div>
-            <span>04 / WEBSITE ROADMAP</span>
-            <h2>A focused build sequence, because chaos is not a methodology.</h2>
-          </div>
-
-          <p>
-            We complete one polished experience at a time and reuse the same
-            design system across every new section.
-          </p>
-        </div>
-
-        <div className={styles.roadmap}>
-          <article className={styles.completedStage}>
-            <span>01</span>
-            <div>
-              <strong>Gateway and authentication</strong>
-              <p>Premium entry, Google login and secure Supabase sessions.</p>
-            </div>
-            <CheckCircle2 size={21} />
-          </article>
-
-          <article className={styles.activeStage}>
-            <span>02</span>
-            <div>
-              <strong>EnerVerse home</strong>
-              <p>The ecosystem story, system map and navigation foundation.</p>
-            </div>
-            <span className={styles.stagePulse} />
-          </article>
-
-          <article>
-            <span>03</span>
-            <div>
-              <strong>Smart Tile experience</strong>
-              <p>Scroll-based assembly, disassembly and technical explanation.</p>
-            </div>
-            <ArrowRight size={21} />
-          </article>
-
-          <article>
-            <span>04</span>
-            <div>
-              <strong>About the team</strong>
-              <p>Sarvesh, Gowri, project mission, journey and future roadmap.</p>
-            </div>
-            <ArrowRight size={21} />
-          </article>
-        </div>
-      </section>
+        </section>
+      </main>
 
       <footer className={styles.footer}>
-        <div>
-          <EnerVerseLogo className={styles.footerBrand} />
-          <p>
-            An intelligent clean-energy ecosystem for future-ready public
-            spaces.
-          </p>
-        </div>
+        <div className={styles.footerInner}>
+          <div>
+            <EnerVerseLogo className={styles.footerBrand} showTagline />
+            <p>
+              Integrated smart-energy park ecosystem · prototype-led
+              engineering · transparent data provenance.
+            </p>
+          </div>
 
-        <div className={styles.footerMeta}>
-          <span>Gateway secured by Supabase Auth</span>
-          <span>EnerVerse prototype experience</span>
+          <nav aria-label="Footer navigation" className={styles.footerNav}>
+            <a href="#explorer">Park explorer</a>
+            <a href="#systems">Systems</a>
+            <a href="#flow">Energy flow</a>
+            <Link href="/command">Demo twin</Link>
+          </nav>
+
+          <span className={styles.footerMeta}>EnerVerse product demo</span>
         </div>
       </footer>
-    </main>
+
+      <SectionNav
+        items={homeMobileNav}
+        className={styles.mobileNav}
+        activeClassName={styles.activeMobileNav}
+        ariaLabel="Mobile destinations"
+      />
+    </div>
   );
 }

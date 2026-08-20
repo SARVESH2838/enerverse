@@ -16,6 +16,9 @@
 
   --shadow-soft: 0 20px 58px rgba(29, 64, 38, 0.11);
   --shadow-card: 0 28px 80px rgba(23, 75, 43, 0.15);
+
+  --font-body: "Aptos", "Segoe UI Variable Text", "Roboto", "Noto Sans", system-ui, sans-serif;
+  --font-display: "Bahnschrift SemiCondensed", "Aptos Display", "Segoe UI Variable Display", "Roboto Condensed", "Noto Sans Condensed", "sans-serif-condensed", sans-serif;
 }
 
 * {
@@ -24,13 +27,15 @@
 
 html {
   background: var(--background);
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 body {
   margin: 0;
   background: var(--background);
   color: var(--text-primary);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
   text-rendering: optimizeLegibility;
 }
 
@@ -41,6 +46,10 @@ input {
 
 button {
   border: 0;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-display);
 }
 
 .gateway-shell {
@@ -1907,7 +1916,9 @@ button {
 
 @media (max-width: 880px) {
   .gateway-shell {
-    overflow: auto;
+    overflow: visible;
+    overflow-x: clip;
+    touch-action: pan-y pinch-zoom;
   }
 
   .gateway-layout {
@@ -1915,6 +1926,7 @@ button {
     height: auto;
     min-height: 100svh;
     padding: 24px 26px 36px;
+    touch-action: pan-y pinch-zoom;
   }
 
   .gateway-left {
@@ -1928,6 +1940,7 @@ button {
     max-height: none;
     margin: 0;
     padding: 30px;
+    touch-action: pan-y pinch-zoom;
   }
 
   .park-visual {
@@ -2058,6 +2071,13 @@ button {
   .gateway-card,
   .primary-access {
     transform: none !important;
+  }
+
+  .gateway-card {
+    transform-style: flat;
+    will-change: auto;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
   }
 
   .gateway-card::before {

@@ -8,6 +8,8 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import { Browser } from "@capacitor/browser";
+import { Capacitor } from "@capacitor/core";
 import gsap from "gsap";
 import {
   ArrowRight,
@@ -97,6 +99,7 @@ export default function GatewayPage() {
             motionBrand.querySelector<HTMLElement>(".logo-vmark");
 
           root.classList.add(styles.introRunning);
+          root.classList.remove(styles.introSettled);
           introCompleteRef.current = false;
 
           /*
@@ -163,15 +166,12 @@ export default function GatewayPage() {
             onComplete: () => {
               introCompleteRef.current = true;
               root.classList.remove(styles.introRunning);
+              root.classList.add(styles.introSettled);
 
-              const settledDestination = calculateDestination();
-
-              gsap.set(motionBrand, {
-                x: settledDestination.x,
-                y: settledDestination.y,
-                scale: settledDestination.scale,
-                force3D: true,
-              });
+              // The animated logo hands off to the normal in-flow brand target.
+              // This prevents a full-screen fixed motion layer from remaining
+              // above content after the intro, especially inside Android WebView.
+              gsap.set(motionBrand, { autoAlpha: 0 });
             },
           });
 
@@ -495,6 +495,32 @@ export default function GatewayPage() {
     setNotice("Opening secure Google sign-in...");
 
     const supabase = createClient();
+
+    if (Capacitor.isNativePlatform()) {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: "com.enerverse.app://auth/callback",
+          skipBrowserRedirect: true,
+        },
+      });
+
+      if (error || !data.url) {
+        setNotice(error?.message ?? "The native Google sign-in URL could not be created.");
+        setAuthLoading(null);
+        return;
+      }
+
+      try {
+        await Browser.open({ url: data.url });
+      } catch {
+        setNotice("Android could not open the secure Google sign-in window.");
+        setAuthLoading(null);
+      }
+
+      return;
+    }
+
     const redirectTo = `${window.location.origin}/auth/callback?next=/home`;
 
     const { error } = await supabase.auth.signInWithOAuth({

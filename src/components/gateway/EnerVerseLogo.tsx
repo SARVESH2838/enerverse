@@ -22,28 +22,14 @@ export default function EnerVerseLogo({
           focusable="false"
           aria-hidden="true"
         >
-          <defs>
-            <linearGradient
-              id="enerverseLeafGradient"
-              x1="10"
-              y1="8"
-              x2="65"
-              y2="82"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop stopColor="#78C947" />
-              <stop offset="1" stopColor="#2F7D36" />
-            </linearGradient>
-          </defs>
-
-          <path
+<path
             d="M37.8 78.5C35.7 60.1 26.4 38.4 8.7 18.7C25.1 20.1 37.4 29.7 42.3 44.4C42.2 56.5 40.7 68.2 37.8 78.5Z"
-            fill="url(#enerverseLeafGradient)"
+            fill="#62B644"
           />
 
           <path
             d="M37.8 78.5C40.2 58.1 50.2 34.8 68.1 14.4C52 16.5 40.1 27.1 34.2 43.6C34.2 56.3 35.4 68 37.8 78.5Z"
-            fill="url(#enerverseLeafGradient)"
+            fill="#418F3B"
           />
 
           <path
