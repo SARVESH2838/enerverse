@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
-import NativeStepProbe from "@/components/mobile/NativeStepProbe";
+import NativeSmartParkVerifier from "@/components/mobile/NativeSmartParkVerifier";
 import GreenWalkDemo from "@/components/participant/GreenWalkDemo";
 import ParticipantShell from "@/components/participant/ParticipantShell";
 import pageStyles from "@/components/participant/participant-page.module.css";
 import { requireParticipantSession } from "@/lib/auth/participant-session";
+import { getSmartParkConfig } from "@/lib/mobile/smart-park-config";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 
 export default async function WalkPage() {
   const session = await requireParticipantSession();
+  const smartParkConfig = getSmartParkConfig();
 
   return (
     <ParticipantShell session={session} active="walk">
@@ -36,7 +38,7 @@ export default async function WalkPage() {
 
       <section className={pageStyles.pageSection}>
         <GreenWalkDemo userId={session.userId} />
-        <NativeStepProbe />
+        <NativeSmartParkVerifier config={smartParkConfig} />
       </section>
     </ParticipantShell>
   );
