@@ -95,7 +95,10 @@
 .userArea {
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-self: end;
+  min-width: max-content;
+  gap: 18px;
+  padding-left: clamp(18px, 2vw, 34px);
 }
 
 .userIdentity {
@@ -1027,6 +1030,11 @@
 
   .headerInner { min-height: 70px; }
   .brand { width: 160px; }
+  .userArea {
+    gap: 12px;
+    padding-left: 0;
+  }
+
   .userText { display: none; }
   .signOutButton span { display: none; }
   .signOutButton { width: 38px; justify-content: center; padding: 0; }
